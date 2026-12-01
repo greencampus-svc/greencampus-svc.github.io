@@ -4,260 +4,445 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Green Campus SVC — ดาวน์โหลดเกม</title>
-<meta name="description" content="เกม 3D เรียนรู้สิ่งแวดล้อม วิทยาลัยอาชีวศึกษาสุราษฎร์ธานี ดาวน์โหลดฟรีสำหรับ Windows และ Android">
-<meta property="og:title" content="Green Campus SVC — เกม 3D วิทยาลัยสีเขียว">
-<meta property="og:description" content="เดินสำรวจวิทยาลัย ปลูกฟาร์ม ทำภารกิจรักษ์โลก และเล่นกับเพื่อนออนไลน์ ดาวน์โหลดฟรี">
-<meta property="og:image" content="shots/1.jpg">
+<meta name="description" content="เกม 3D เรียนรู้สิ่งแวดล้อม วิทยาลัยอาชีวศึกษาสุราษฎร์ธานี สำรวจวิทยาลัย ปลูกฟาร์ม ทำภารกิจรักษ์โลก และเล่นกับเพื่อนออนไลน์ ดาวน์โหลดฟรีสำหรับ Windows และ Android">
+<meta name="theme-color" content="#123d27">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Green Campus SVC — วิทยาลัยสีเขียวในโลก 3D">
+<meta property="og:description" content="สำรวจวิทยาลัย ปลูกฟาร์ม ทำภารกิจรักษ์โลก และเล่นกับเพื่อนออนไลน์ ดาวน์โหลดฟรี">
+<meta property="og:image" content="https://mathuskhetanan.github.io/green-campus-svc/shots/1.jpg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800;900&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   color-scheme: light;
-  --bg: #f4f2ea; --card: #ffffff; --card-2: #faf8f2; --ink: #1d2a22; --sub: #4f5d54; --muted: #7d887f;
-  --line: #e4dfd0; --brand: #2f7d4f; --brand-d: #1f5c38; --brand-l: #e3f0e6; --on-brand: #ffffff;
-  --accent: #f2b230; --hero-a: #1f5c38; --hero-b: #3f9a62;
-  --shadow: 0 1px 2px rgba(30,40,30,.06), 0 10px 30px rgba(30,40,30,.08);
-  --r: 18px;
+  --bg: #f5f3ec; --bg-2: #ecf3ea; --card: #ffffff; --ink: #14241a; --sub: #4a5a50; --muted: #7b877f;
+  --line: #e0dccd; --brand: #2b7a4b; --brand-2: #3fae6a; --brand-l: #e2f1e5; --on-brand: #ffffff;
+  --gold: #f4b740;
+  --deep: #0e2a1b; --deep-2: #164a2f;
+  --shadow: 0 1px 2px rgba(20,40,25,.05), 0 12px 32px rgba(20,40,25,.09);
+  --shadow-lg: 0 30px 70px rgba(10,30,18,.25);
+  --r: 22px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --bg: #111512; --card: #1a1f1b; --card-2: #1f2520; --ink: #edf1ec; --sub: #b6c0b8; --muted: #8a958c;
-    --line: #2c342e; --brand: #4caf74; --brand-d: #86d3a4; --brand-l: #1c3325; --on-brand: #0c1a11;
-    --hero-a: #0f2d1c; --hero-b: #1d5a37;
-    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.3);
+    --bg: #0d120e; --bg-2: #111a13; --card: #161d18; --ink: #ecf2ed; --sub: #b3beb6; --muted: #86928a;
+    --line: #263029; --brand: #4cbf7c; --brand-2: #6fd89a; --brand-l: #17301f; --on-brand: #06150c;
+    --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.35);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #111512; --card: #1a1f1b; --card-2: #1f2520; --ink: #edf1ec; --sub: #b6c0b8; --muted: #8a958c;
-  --line: #2c342e; --brand: #4caf74; --brand-d: #86d3a4; --brand-l: #1c3325; --on-brand: #0c1a11;
-  --hero-a: #0f2d1c; --hero-b: #1d5a37;
-  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 10px 30px rgba(0,0,0,.3);
+  --bg: #0d120e; --bg-2: #111a13; --card: #161d18; --ink: #ecf2ed; --sub: #b3beb6; --muted: #86928a;
+  --line: #263029; --brand: #4cbf7c; --brand-2: #6fd89a; --brand-l: #17301f; --on-brand: #06150c;
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 12px 32px rgba(0,0,0,.35);
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Sarabun", system-ui, sans-serif; font-size: 17px; line-height: 1.65; }
-h1, h2, h3, .btn, .tag, nav { font-family: "Prompt", system-ui, sans-serif; }
-a { color: var(--brand); }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Sarabun", system-ui, sans-serif; font-size: 17px; line-height: 1.65; overflow-x: hidden; }
+h1, h2, h3, h4, .btn, .pill, nav, .num, .eyebrow { font-family: "Prompt", system-ui, sans-serif; }
 img { max-width: 100%; display: block; }
-.wrap { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+a { color: var(--brand); }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+.eyebrow { display: inline-block; font-size: 13px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--brand); margin-bottom: 10px; }
+section { padding: 88px 0; position: relative; }
+section h2 { font-size: clamp(28px, 4vw, 44px); line-height: 1.2; margin: 0 0 12px; font-weight: 800; letter-spacing: -.5px; }
+.lead2 { color: var(--sub); font-size: 18px; margin: 0 0 40px; max-width: 38em; }
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } * { animation: none !important; } }
 
-/* nav */
-nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
-nav .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
-nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); text-decoration: none; }
-nav .brand img { width: 34px; height: 34px; }
-nav .links { margin-left: auto; display: flex; gap: 18px; font-size: 15px; }
-nav .links a { color: var(--sub); text-decoration: none; }
-nav .links a:hover { color: var(--brand); }
-@media (max-width: 640px) { nav .links a:not(.cta) { display: none; } }
-nav .cta { background: var(--brand); color: var(--on-brand) !important; padding: 6px 14px; border-radius: 999px; font-weight: 600; }
+/* ---------- nav ---------- */
+nav { position: fixed; inset: 0 0 auto 0; z-index: 50; transition: background .3s, box-shadow .3s; }
+nav.solid { background: color-mix(in srgb, var(--deep) 92%, transparent); backdrop-filter: blur(12px); box-shadow: 0 6px 24px rgba(0,0,0,.18); }
+nav .wrap { display: flex; align-items: center; gap: 14px; height: 68px; }
+nav .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; text-decoration: none; font-size: 18px; }
+nav .brand img { width: 36px; height: 36px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.3)); }
+nav .links { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 15px; }
+nav .links a { color: rgba(255,255,255,.82); text-decoration: none; }
+nav .links a:hover { color: #fff; }
+nav .cta { background: var(--gold); color: #3a2600 !important; padding: 8px 18px; border-radius: 999px; font-weight: 700; box-shadow: 0 6px 18px rgba(244,183,64,.35); }
+nav .brand, nav .cta { white-space: nowrap; }
+@media (max-width: 720px) { nav .links a:not(.cta) { display: none; } nav .brand { font-size: 16px; } nav .brand img { width: 30px; height: 30px; } nav .cta { padding: 7px 14px; font-size: 14px; } }
+@media (max-width: 360px) { nav .brand span { display: none; } }
 
-/* hero */
-.hero { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: #fff; overflow: hidden; }
-.hero .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
-@media (max-width: 880px) { .hero .wrap { grid-template-columns: 1fr; padding-top: 40px; } }
-.tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: 4px 12px; border-radius: 999px; font-size: 14px; }
-.hero h1 { font-size: clamp(34px, 5.4vw, 58px); line-height: 1.12; margin: 16px 0 12px; font-weight: 800; letter-spacing: -.5px; }
+/* ---------- hero ---------- */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; color: #fff; overflow: hidden; isolation: isolate; }
+.hero .bg { position: absolute; inset: -4%; z-index: -3; background: url("shots/1.jpg") center/cover no-repeat; animation: drift 30s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.12) translate(-2%, -1%); } }
+.hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
+  radial-gradient(ellipse at 20% 40%, rgba(14,42,27,.55), transparent 60%),
+  linear-gradient(90deg, rgba(10,32,20,.92) 0%, rgba(10,32,20,.72) 42%, rgba(10,32,20,.15) 75%, rgba(10,32,20,.05) 100%),
+  linear-gradient(0deg, rgba(10,32,20,.85), transparent 35%); }
+@media (max-width: 880px) { .hero::before { background: linear-gradient(0deg, rgba(10,32,20,.95) 25%, rgba(10,32,20,.6) 70%, rgba(10,32,20,.35)); } }
+.leaves { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.leaves span { position: absolute; top: -40px; width: 18px; height: 18px; background: #8fe0a8; border-radius: 0 70% 0 70%; opacity: .55; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+.hero .wrap { width: 100%; padding-top: 110px; padding-bottom: 120px; }
+.hero-in { max-width: 640px; }
+.pill { display: inline-flex; align-items: center; gap: 8px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(6px); padding: 6px 14px; border-radius: 999px; font-size: 14px; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #5ff08f; box-shadow: 0 0 0 4px rgba(95,240,143,.25); animation: pulse 2s infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(95,240,143,0); } }
+.hero h1 { font-size: clamp(42px, 7vw, 84px); line-height: 1.08; margin: 20px 0 18px; font-weight: 900; letter-spacing: -1.5px; text-shadow: 0 6px 30px rgba(0,0,0,.35); }
 .hero h1 .nw { white-space: nowrap; display: inline-block; }
-.hero h1 .hl { color: #b9f3c9; }
-.hero p.lead { font-size: 19px; color: rgba(255,255,255,.88); margin: 0 0 26px; max-width: 34em; }
-.hero .shot { border-radius: 16px; box-shadow: 0 30px 60px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); transform: rotate(1.2deg); aspect-ratio: 16/9; object-fit: cover; width: 100%; background: rgba(255,255,255,.08); }
+.hero h1 .hl { background: linear-gradient(90deg, #b8ffd0, #ffe48a); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p.lead { font-size: clamp(17px, 2vw, 20px); color: rgba(255,255,255,.9); margin: 0 0 32px; max-width: 32em; }
 .btns { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 14px; padding: 12px 20px; font-weight: 600; font-size: 17px; border: 2px solid transparent; cursor: pointer; transition: transform .12s, box-shadow .12s; }
-.btn:hover { transform: translateY(-2px); }
-.btn small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
+.btn { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; border-radius: 16px; padding: 14px 22px; font-weight: 700; font-size: 17px; border: 2px solid transparent; cursor: pointer; transition: transform .15s, box-shadow .15s, background .15s; line-height: 1.25; }
+.btn:hover { transform: translateY(-3px); }
+.btn small { display: block; font-weight: 500; font-size: 13px; opacity: .8; }
 .btn svg { width: 26px; height: 26px; flex: none; }
-.btn.primary { background: #fff; color: #1f5c38; box-shadow: 0 8px 20px rgba(0,0,0,.18); }
-.btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); }
-.btn.pending { opacity: .6; pointer-events: none; }
-.hero .note { margin-top: 14px; font-size: 14px; color: rgba(255,255,255,.75); }
+.btn.gold { background: linear-gradient(180deg, #ffd56b, #f4b740); color: #3a2600; box-shadow: 0 12px 30px rgba(244,183,64,.4), inset 0 -3px 0 rgba(0,0,0,.12); }
+.btn.glass { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.4); backdrop-filter: blur(6px); }
+.hero .note { margin-top: 16px; font-size: 14px; color: rgba(255,255,255,.75); }
+.scroll-cue { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); color: rgba(255,255,255,.7); font-size: 13px; text-align: center; font-family: "Prompt"; }
+.scroll-cue i { display: block; width: 24px; height: 38px; border: 2px solid rgba(255,255,255,.6); border-radius: 14px; margin: 6px auto 0; position: relative; }
+.scroll-cue i::after { content: ""; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #fff; animation: wheel 1.6s infinite; }
+@keyframes wheel { to { transform: translateY(12px); opacity: 0; } }
+@media (max-height: 640px) { .scroll-cue { display: none; } }
 
-/* sections */
-section { padding: 72px 0; }
-section h2 { font-size: clamp(26px, 3.4vw, 36px); margin: 0 0 8px; line-height: 1.25; }
-section .sub { color: var(--sub); margin: 0 0 32px; max-width: 40em; }
-.grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; box-shadow: var(--shadow); }
-.card .ic { width: 48px; height: 48px; border-radius: 14px; background: var(--brand-l); display: grid; place-items: center; font-size: 24px; margin-bottom: 12px; }
-.card h3 { margin: 0 0 6px; font-size: 19px; }
-.card p { margin: 0; color: var(--sub); font-size: 16px; }
+/* ---------- stats ---------- */
+.stats { margin-top: -64px; position: relative; z-index: 5; }
+.stats .grid { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-lg); overflow: hidden; }
+.stats .s { padding: 26px 20px; text-align: center; border-right: 1px solid var(--line); }
+.stats .s:last-child { border-right: 0; }
+.stats .num { font-size: clamp(30px, 4vw, 44px); font-weight: 800; color: var(--brand); line-height: 1.1; }
+.stats .lbl { color: var(--sub); font-size: 15px; margin-top: 8px; }
+@media (max-width: 720px) { .stats .grid { grid-template-columns: repeat(2, 1fr); } .stats .s:nth-child(2) { border-right: 0; } .stats .s:nth-child(-n+2) { border-bottom: 1px solid var(--line); } }
 
-.gallery { display: grid; gap: 14px; grid-template-columns: repeat(2, 1fr); }
-@media (max-width: 700px) { .gallery { grid-template-columns: 1fr; } }
-.gallery figure { margin: 0; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--card); box-shadow: var(--shadow); }
-.gallery img { aspect-ratio: 16/9; object-fit: cover; width: 100%; }
-.gallery figcaption { padding: 10px 14px; font-size: 15px; color: var(--sub); }
+/* ---------- bento ---------- */
+.bento { display: grid; gap: 18px; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 210px; }
+.tile { position: relative; border-radius: var(--r); overflow: hidden; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; isolation: isolate; }
+.tile.img { color: #fff; border: 0; }
+.tile.img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform .6s ease; }
+.tile.img:hover img { transform: scale(1.06); }
+.tile.img::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(8,26,15,.9) 0%, rgba(8,26,15,.4) 50%, transparent 80%); }
+.tile h3 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
+.tile p { margin: 0; font-size: 15.5px; opacity: .9; }
+.tile:not(.img) p { color: var(--sub); opacity: 1; }
+.tile .ic { font-size: 30px; width: 58px; height: 58px; border-radius: 18px; background: var(--brand-l); display: grid; place-items: center; margin-bottom: auto; }
+.tile .tag { position: absolute; top: 18px; left: 18px; font-family: "Prompt"; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(6px); padding: 3px 10px; border-radius: 999px; }
+.t-farm { grid-column: span 4; grid-row: span 2; }
+.t-quest { grid-column: span 2; grid-row: span 2; }
+.t-act, .t-game { grid-column: span 3; }
+.t-ai, .t-dress, .t-learn { grid-column: span 2; }
+@media (max-width: 900px) {
+  .bento { grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(190px, auto); }
+  .t-farm { grid-column: span 2; grid-row: span 2; } .t-quest { grid-column: span 2; grid-row: span 1; }
+  .t-act, .t-game { grid-column: span 2; } .t-ai, .t-dress, .t-learn { grid-column: span 1; }
+}
+@media (max-width: 520px) { .t-ai, .t-dress, .t-learn { grid-column: span 2; } }
 
-/* download */
-.dl { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.dl .card { display: flex; flex-direction: column; gap: 10px; }
-.dl .card.rec { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-l), var(--shadow); }
-.dl .head { display: flex; align-items: center; gap: 12px; }
-.dl .head svg { width: 34px; height: 34px; color: var(--brand); }
-.dl h3 { margin: 0; font-size: 21px; }
-.dl .meta { color: var(--muted); font-size: 14px; }
-.dl ol { margin: 4px 0 6px; padding-left: 20px; color: var(--sub); font-size: 15px; }
-.dl .btn { background: var(--brand); color: var(--on-brand); justify-content: center; margin-top: auto; }
-.dl .btn.off { background: var(--line); color: var(--muted); pointer-events: none; }
-.badge { font-family: "Prompt"; font-size: 12px; background: var(--brand); color: var(--on-brand); border-radius: 999px; padding: 2px 10px; margin-left: auto; display: none; }
-.rec .badge { display: inline-block; }
+/* ---------- multiplayer ---------- */
+.mp { background: linear-gradient(160deg, var(--deep), var(--deep-2)); color: #fff; overflow: hidden; }
+.mp .eyebrow { color: #8fe0a8; }
+.mp .lead2 { color: rgba(255,255,255,.8); }
+.mp .grid2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center; }
+@media (max-width: 900px) { .mp .grid2 { grid-template-columns: 1fr; gap: 36px; } }
+.mp ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.mp li { display: flex; gap: 14px; align-items: flex-start; }
+.mp li b { display: block; font-family: "Prompt"; font-size: 18px; }
+.mp li span { color: rgba(255,255,255,.75); font-size: 15.5px; }
+.mp li .i { flex: none; width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.1); display: grid; place-items: center; font-size: 22px; }
+.screen { position: relative; border-radius: 20px; overflow: hidden; box-shadow: 0 40px 80px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.18); transform: perspective(1200px) rotateY(-6deg) rotateX(2deg); }
+@media (max-width: 900px) { .screen { transform: none; } }
+.screen img { width: 100%; aspect-ratio: 16/9; object-fit: cover; }
+.bubble { position: absolute; background: #fff; color: #173322; font-family: "Prompt"; font-size: 14px; font-weight: 500; padding: 8px 14px; border-radius: 16px; box-shadow: 0 10px 24px rgba(0,0,0,.25); white-space: nowrap; animation: bob 4s ease-in-out infinite; }
+.bubble::after { content: ""; position: absolute; left: 18px; bottom: -7px; border: 7px solid transparent; border-top-color: #fff; border-bottom: 0; }
+.bubble b { color: #2b7a4b; }
+.b1 { left: 6%; top: 16%; } .b2 { right: 6%; top: 40%; animation-delay: 1.3s; } .b3 { left: 22%; bottom: 12%; animation-delay: 2.4s; }
+@media (max-width: 520px) { .bubble { font-size: 12px; padding: 6px 10px; } .b2 { display: none; } }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+.online { position: absolute; right: 14px; top: 14px; background: rgba(8,26,15,.8); color: #fff; font-family: "Prompt"; font-size: 13px; padding: 6px 12px; border-radius: 999px; display: flex; gap: 8px; align-items: center; }
+.online .dot { width: 8px; height: 8px; border-radius: 50%; background: #5ff08f; }
 
-table { width: 100%; border-collapse: collapse; font-size: 16px; }
-th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-family: "Prompt"; font-weight: 600; color: var(--sub); font-size: 14px; }
-.tbl { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); }
+/* ---------- gallery ---------- */
+.gal { display: grid; gap: 14px; grid-template-columns: repeat(4, 1fr); }
+.gal button { all: unset; cursor: zoom-in; border-radius: 16px; overflow: hidden; position: relative; box-shadow: var(--shadow); aspect-ratio: 16/10; }
+.gal button:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+.gal img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.gal button:hover img { transform: scale(1.07); }
+.gal .wide { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+@media (max-width: 760px) { .gal { grid-template-columns: 1fr 1fr; } .gal .wide { aspect-ratio: 16/10; grid-row: auto; } }
+.lb { position: fixed; inset: 0; z-index: 100; background: rgba(5,12,8,.92); display: none; align-items: center; justify-content: center; padding: 16px; }
+.lb.open { display: flex; }
+.lb img { max-height: 88vh; border-radius: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+.lb .x { position: absolute; top: 16px; right: 20px; color: #fff; font-size: 34px; background: none; border: 0; cursor: pointer; line-height: 1; }
+.lb .nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,.12); color: #fff; border: 0; width: 48px; height: 48px; border-radius: 50%; font-size: 24px; cursor: pointer; }
+.lb .prev { left: 16px; } .lb .next { right: 16px; }
 
-details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; margin-bottom: 10px; }
-summary { cursor: pointer; font-family: "Prompt"; font-weight: 600; }
-details p { color: var(--sub); margin: 10px 0 0; }
+/* ---------- download ---------- */
+.dlsec { background: var(--bg-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.dl { display: grid; gap: 20px; grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 900px) { .dl { grid-template-columns: 1fr; } }
+.plat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 26px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 14px; position: relative; transition: transform .2s; }
+.plat:hover { transform: translateY(-4px); }
+.plat.rec { border: 2px solid var(--brand); box-shadow: 0 0 0 6px var(--brand-l), var(--shadow); }
+.plat .head { display: flex; align-items: center; gap: 14px; }
+.plat .logo { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); }
+.plat .logo svg { width: 30px; height: 30px; }
+.plat h3 { margin: 0; font-size: 22px; }
+.plat .meta { color: var(--muted); font-size: 14px; }
+.plat .badge { position: absolute; top: -13px; right: 20px; font-family: "Prompt"; font-size: 12.5px; font-weight: 600; background: var(--brand); color: var(--on-brand); border-radius: 999px; padding: 4px 12px; display: none; }
+.plat.rec .badge { display: block; }
+.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 10px; }
+.steps li { counter-increment: s; display: flex; gap: 12px; color: var(--sub); font-size: 15.5px; line-height: 1.5; }
+.steps li::before { content: counter(s); flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--brand-l); color: var(--brand); font-family: "Prompt"; font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+.plat .btn { background: var(--brand); color: var(--on-brand); justify-content: center; margin-top: auto; box-shadow: 0 10px 22px color-mix(in srgb, var(--brand) 30%, transparent); }
+.plat .btn.off { background: var(--line); color: var(--muted); box-shadow: none; pointer-events: none; }
+.dlnote { margin-top: 22px; text-align: center; color: var(--muted); font-size: 14.5px; }
 
-footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: 14px; }
-footer .wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+/* ---------- specs / faq ---------- */
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+@media (max-width: 900px) { .two { grid-template-columns: 1fr; } }
+.tbl { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15.5px; }
+th, td { text-align: left; padding: 13px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: "Prompt"; font-weight: 600; color: var(--sub); font-size: 14px; background: var(--bg-2); }
+td:first-child { font-family: "Prompt"; font-weight: 600; white-space: nowrap; }
+.tip { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: var(--brand-l); color: var(--ink); font-size: 15px; }
+details { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin-bottom: 10px; box-shadow: var(--shadow); }
+summary { cursor: pointer; font-family: "Prompt"; font-weight: 600; padding: 16px 20px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--brand); font-size: 22px; line-height: 1; transition: transform .2s; }
+details[open] summary::after { transform: rotate(45deg); }
+details p { color: var(--sub); margin: 0; padding: 0 20px 18px; font-size: 15.5px; }
+
+/* ---------- final cta / footer ---------- */
+.final { padding: 0 0 88px; }
+.final .box { border-radius: 28px; padding: 56px 24px; text-align: center; color: #fff; position: relative; overflow: hidden; isolation: isolate; box-shadow: var(--shadow-lg); }
+.final .box::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("shots/6.jpg") center/cover; }
+.final .box::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, rgba(14,42,27,.92), rgba(22,74,47,.8)); }
+.final h2 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 40px); }
+.final p { margin: 0 auto 26px; color: rgba(255,255,255,.85); max-width: 30em; }
+.final .btns { justify-content: center; }
+footer { background: var(--deep); color: rgba(255,255,255,.7); padding: 36px 0 44px; font-size: 14.5px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+footer .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-family: "Prompt"; font-weight: 700; }
+footer .brand img { width: 30px; height: 30px; }
+footer a { color: #8fe0a8; text-decoration: none; }
 </style>
 </head>
 <body>
 
-<nav>
+<nav id="nav">
   <div class="wrap">
     <a class="brand" href="#top"><img src="icon.svg" alt="">Green Campus SVC</a>
     <div class="links">
-      <a href="#features">จุดเด่น</a>
-      <a href="#shots">ภาพในเกม</a>
-      <a href="#specs">สเปก</a>
+      <a href="#features">ในเกมมีอะไร</a>
+      <a href="#online">เล่นกับเพื่อน</a>
+      <a href="#gallery">ภาพในเกม</a>
       <a href="#faq">คำถาม</a>
-      <a class="cta" href="#download">ดาวน์โหลด</a>
+      <a class="cta" href="#download">ดาวน์โหลดฟรี</a>
     </div>
   </div>
 </nav>
 
 <header class="hero" id="top">
+  <div class="bg"></div>
+  <div class="leaves" id="leaves"></div>
   <div class="wrap">
-    <div>
-      <span class="tag">🌿 วิทยาลัยอาชีวศึกษาสุราษฎร์ธานี · ฟรี</span>
-      <h1><span class="nw">เดินเล่น</span><span class="nw">วิทยาลัยสีเขียว</span><br><span class="hl">ในโลก 3D</span></h1>
-      <p class="lead">สำรวจวิทยาลัย ปลูกผักในฟาร์มของตัวเอง ทำภารกิจรักษ์โลก ส่งกิจกรรมจริง และพบเพื่อนออนไลน์ในแคมปัสเดียวกัน</p>
-      <div class="btns" id="heroBtns">
-        <a class="btn primary" id="heroMain" href="#download">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v11.2l4-4 1.4 1.4L12 17 6.6 11.6 8 10.2l4 4V3h0zM5 19h14v2H5z"/></svg>
+    <div class="hero-in">
+      <span class="pill"><span class="dot"></span>เวอร์ชัน <span class="v">1.0.0</span> · เล่นฟรี · มีโหมดออนไลน์</span>
+      <h1><span class="nw">วิทยาลัยสีเขียว</span><br><span class="hl">ในโลก 3D</span></h1>
+      <p class="lead">เดินสำรวจวิทยาลัยอาชีวศึกษาสุราษฎร์ธานี ปลูกผักในฟาร์มของตัวเอง ทำภารกิจรักษ์โลก และพบเพื่อนออนไลน์ในแคมปัสเดียวกัน</p>
+      <div class="btns">
+        <a class="btn gold" id="heroMain" href="#download">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/></svg>
           <span>ดาวน์โหลดฟรี<small id="heroSub">Windows · Android</small></span>
         </a>
-        <a class="btn ghost" href="#shots">ดูภาพในเกม</a>
+        <a class="btn glass" href="#gallery">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <span>ดูภาพในเกม</span>
+        </a>
       </div>
-      <p class="note" id="iosNote" hidden>📱 ใช้ iPhone/iPad อยู่? ตอนนี้ยังไม่มีเวอร์ชัน iOS — เปิดหน้านี้บนคอมพิวเตอร์ Windows หรือ Android แทนนะ</p>
+      <p class="note" id="iosNote" hidden>📱 ใช้ iPhone/iPad อยู่? ตอนนี้ยังไม่มีเวอร์ชัน iOS เปิดหน้านี้บนคอมพิวเตอร์ Windows หรือ Android แทนนะ</p>
     </div>
-    <img class="shot" src="shots/1.jpg" alt="ภาพในเกม: My Green Farm">
   </div>
+  <div class="scroll-cue" aria-hidden="true">เลื่อนลง<i></i></div>
 </header>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="grid reveal">
+      <div class="s"><div class="num" data-to="14">14</div><div class="lbl">สถานที่ในวิทยาลัย</div></div>
+      <div class="s"><div class="num" data-to="7">7</div><div class="lbl">มินิเกมรักษ์โลก</div></div>
+      <div class="s"><div class="num" data-to="60">60</div><div class="lbl">ผู้เล่นออนไลน์พร้อมกัน</div></div>
+      <div class="s"><div class="num">ฟรี</div><div class="lbl">ไม่มีเติมเงิน</div></div>
+    </div>
+  </div>
+</div>
 
 <section id="features">
   <div class="wrap">
-    <h2>มีอะไรให้ทำในเกม</h2>
-    <p class="sub">เรียนรู้เรื่องสิ่งแวดล้อมผ่านการเล่น ทุกอย่างที่ทำในเกมเก็บแต้มสะสมได้จริง</p>
-    <div class="grid">
-      <div class="card"><div class="ic">🏫</div><h3>วิทยาลัยแบบ 3D</h3><p>เดินสำรวจอาคารเรียน ลานน้ำพุ สวน และจุดเรียนรู้ทั่วแคมปัส</p></div>
-      <div class="card"><div class="ic">👥</div><h3>เล่นกับเพื่อนออนไลน์</h3><p>เห็นเพื่อนเดินในวิทยาลัยแบบเรียลไทม์ แชทคุยกันได้ทันที</p></div>
-      <div class="card"><div class="ic">🌱</div><h3>My Green Farm</h3><p>ปลูกผัก เก็บผลผลิต ขายตามออเดอร์ แล้วเอาเหรียญไปแต่งฟาร์ม</p></div>
-      <div class="card"><div class="ic">♻️</div><h3>ภารกิจรักษ์โลก</h3><p>คัดแยกขยะ ปิดไฟ ซ่อมก๊อกน้ำ ปลูกต้นไม้ และมินิเกมอีกมากมาย</p></div>
-      <div class="card"><div class="ic">📸</div><h3>ส่งกิจกรรมจริง</h3><p>ถ่ายรูปกิจกรรมส่งในเกม มี AI ช่วยตรวจรูปทันที</p></div>
-      <div class="card"><div class="ic">🎨</div><h3>แต่งตัวละคร</h3><p>เลือกทรงผม ชุด และเครื่องประดับ ให้เป็นตัวเองในแบบที่ชอบ</p></div>
+    <div class="reveal">
+      <span class="eyebrow">ในเกมมีอะไร</span>
+      <h2>เล่นสนุก ได้ความรู้ เก็บแต้มได้จริง</h2>
+      <p class="lead2">ทุกอย่างในเกมออกแบบจากวิทยาลัยจริง ทำภารกิจ ปลูกฟาร์ม และส่งกิจกรรม เพื่อสะสม Green Point และเลื่อนเลเวล</p>
+    </div>
+    <div class="bento">
+      <div class="tile img t-farm reveal"><img src="shots/5.jpg" alt="" loading="lazy"><span class="tag">ไฮไลต์</span><h3>🌱 My Green Farm</h3><p>ปลูกผัก รดน้ำ เก็บผลผลิต ส่งตามออเดอร์ แล้วเอาเหรียญไปซื้อเมล็ดและของแต่งฟาร์ม อัปเลเวลฟาร์มได้ถึง Lv.7 ปลดล็อกสวนผลไม้ เรือนกระจก และบ่อเก็บน้ำฝน</p></div>
+      <div class="tile t-quest reveal"><div class="ic">♻️</div><h3>ภารกิจรักษ์โลก</h3><p>คัดแยกขยะ 4 ประเภท ปิดไฟห้องเรียน ซ่อมก๊อกน้ำรั่ว และปลูกต้นไม้ ทุกภารกิจได้ Green Point</p></div>
+      <div class="tile img t-act reveal"><img src="shots/3.jpg" alt="" loading="lazy"><h3>📸 ส่งกิจกรรมจริง</h3><p>ถ่ายรูปกิจกรรมแล้วส่งในเกม AI ช่วยตรวจรูปทันที</p></div>
+      <div class="tile img t-game reveal"><img src="shots/4.jpg" alt="" loading="lazy"><h3>🎮 สนามท้าทายดิจิทัล</h3><p>มินิเกม 7 ด่าน พร้อมหอเกียรติยศ</p></div>
+      <div class="tile t-learn reveal"><div class="ic">📚</div><h3>ศูนย์การเรียนรู้</h3><p>บทเรียนสิ่งแวดล้อมสั้น ๆ เข้าใจง่าย</p></div>
+      <div class="tile t-dress reveal"><div class="ic">🎨</div><h3>แต่งตัวละคร</h3><p>ทรงผม ชุด กระเป๋า ให้เป็นตัวเอง</p></div>
+      <div class="tile t-ai reveal"><div class="ic">🏆</div><h3>อันดับ & ใบประกาศ</h3><p>แข่งกับเพื่อน รับเกียรติบัตร</p></div>
     </div>
   </div>
 </section>
 
-<section id="shots" style="background: var(--card-2); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);">
-  <div class="wrap">
-    <h2>ภาพจากในเกม</h2>
-    <p class="sub">ภาพจริงจากเกม ปรับกราฟิกได้ตั้งแต่ต่ำถึงสูงสุดให้เหมาะกับเครื่อง</p>
-    <div class="gallery">
-      <figure><img src="shots/1.jpg" alt="" loading="lazy"><figcaption>My Green Farm ปลูกผัก เก็บผลผลิต ขายตามออเดอร์</figcaption></figure>
-      <figure><img src="shots/2.jpg" alt="" loading="lazy"><figcaption>สวนสีเขียว จุดเรียนรู้กลางแคมปัส</figcaption></figure>
-      <figure><img src="shots/3.jpg" alt="" loading="lazy"><figcaption>ศูนย์กิจกรรม ส่งกิจกรรมและดูอันดับ</figcaption></figure>
-      <figure><img src="shots/4.jpg" alt="" loading="lazy"><figcaption>สนามท้าทายดิจิทัล รวมมินิเกม</figcaption></figure>
+<section class="mp" id="online">
+  <div class="wrap grid2">
+    <div class="reveal">
+      <span class="eyebrow">ใหม่ · โหมดออนไลน์</span>
+      <h2>ไม่ได้เล่นคนเดียวอีกต่อไป</h2>
+      <p class="lead2">ทุกคนที่ล็อกอินจะอยู่ในวิทยาลัยเดียวกัน เห็นกันเดิน คุยกันได้ทันที อยู่คนละบ้านก็เจอกันได้</p>
+      <ul>
+        <li><div class="i">👀</div><div><b>เห็นเพื่อนแบบเรียลไทม์</b><span>ตัวละครพร้อมชุดที่แต่ง และชื่อเหนือหัว</span></div></li>
+        <li><div class="i">💬</div><div><b>แชทพร้อมบอลลูนคำพูด</b><span>ข้อความขึ้นเหนือหัวตัวละคร 5 วินาที</span></div></li>
+        <li><div class="i">🛡️</div><div><b>ปลอดภัย ใช้บัญชีจริง</b><span>ปลอมชื่อไม่ได้ มีระบบกันสแปมแชท</span></div></li>
+      </ul>
+    </div>
+    <div class="reveal">
+      <div class="screen">
+        <img src="shots/7.jpg" alt="ภาพในเกม: ลานกิจกรรมที่มีผู้เล่นหลายคน" loading="lazy">
+        <div class="online"><span class="dot"></span>ออนไลน์ 12 คน</div>
+        <div class="bubble b1"><b>มะลิ:</b> ไปปลูกต้นไม้กัน! 🌳</div>
+        <div class="bubble b2"><b>ต้นกล้า:</b> รอที่ฟาร์มนะ</div>
+        <div class="bubble b3"><b>ฟ้า:</b> ได้ Lv.5 แล้ว 🎉</div>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="download">
+<section id="gallery">
   <div class="wrap">
-    <h2>ดาวน์โหลด</h2>
-    <p class="sub">ฟรีทั้งหมด เวอร์ชัน <b id="ver">1.0.0</b> · เล่นออนไลน์ต้องสมัคร/ล็อกอินบัญชีในเกม</p>
+    <div class="reveal">
+      <span class="eyebrow">ภาพในเกม</span>
+      <h2>ภาพจริงจากเกม</h2>
+      <p class="lead2">กดที่ภาพเพื่อดูขนาดใหญ่ ปรับกราฟิกได้ตั้งแต่ต่ำถึงสูงสุดให้เหมาะกับเครื่อง</p>
+    </div>
+    <div class="gal reveal" id="gal">
+      <button class="wide"><img src="shots/1.jpg" alt="My Green Farm" loading="lazy"></button>
+      <button><img src="shots/2.jpg" alt="สวนสีเขียว" loading="lazy"></button>
+      <button><img src="shots/3.jpg" alt="ศูนย์กิจกรรม" loading="lazy"></button>
+      <button><img src="shots/4.jpg" alt="สนามท้าทายดิจิทัล" loading="lazy"></button>
+      <button><img src="shots/5.jpg" alt="แปลงผักในฟาร์ม" loading="lazy"></button>
+      <button><img src="shots/7.jpg" alt="ลานกิจกรรม" loading="lazy"></button>
+      <button><img src="shots/8.jpg" alt="ลานมินิเกม" loading="lazy"></button>
+      <button><img src="shots/6.jpg" alt="ทางเดินในสวน" loading="lazy"></button>
+      <button><img src="shots/hud.jpg" alt="หน้าจอเล่นเกมพร้อมเมนู" loading="lazy"></button>
+    </div>
+  </div>
+</section>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="ภาพขยาย">
+  <button class="x" id="lbX" aria-label="ปิด">×</button>
+  <button class="nav prev" id="lbP" aria-label="ภาพก่อนหน้า">‹</button>
+  <img id="lbImg" alt="">
+  <button class="nav next" id="lbN" aria-label="ภาพถัดไป">›</button>
+</div>
+
+<section class="dlsec" id="download">
+  <div class="wrap">
+    <div class="reveal" style="text-align:center">
+      <span class="eyebrow">ดาวน์โหลด</span>
+      <h2>เลือกเครื่องที่จะเล่น</h2>
+      <p class="lead2" style="margin-left:auto;margin-right:auto">ฟรีทั้งหมด · เวอร์ชัน <b class="v">1.0.0</b> · เล่นออนไลน์ต้องสมัคร/ล็อกอินบัญชีในเกม</p>
+    </div>
     <div class="dl">
-      <div class="card" id="card-win">
+      <div class="plat reveal" id="card-win">
+        <span class="badge">✓ แนะนำสำหรับเครื่องนี้</span>
         <div class="head">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg>
-          <h3>Windows</h3><span class="badge">แนะนำสำหรับเครื่องนี้</span>
+          <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.5 10.5 4.4v7.1H3zM11.5 4.3 21 3v8.5h-9.5zM3 12.5h7.5v7.1L3 18.5zM11.5 12.5H21V21l-9.5-1.3z"/></svg></div>
+          <div><h3>Windows</h3><div class="meta" id="win-meta">Windows 10/11 · 64-bit</div></div>
         </div>
-        <div class="meta" id="win-meta">Windows 10/11 · 64-bit</div>
-        <ol>
-          <li>ดาวน์โหลดไฟล์ .zip แล้วคลิกขวา → <b>Extract All</b></li>
-          <li>เปิด <b>GreenCampusSVC.exe</b></li>
-          <li>ถ้าขึ้น “Windows protected your PC” กด <b>More info</b> → <b>Run anyway</b></li>
+        <ol class="steps">
+          <li>ดาวน์โหลดไฟล์ .zip แล้วคลิกขวา → Extract All</li>
+          <li>เปิด GreenCampusSVC.exe ในโฟลเดอร์ที่แตกออกมา</li>
+          <li>ถ้าขึ้น “Windows protected your PC” กด More info → Run anyway</li>
         </ol>
         <a class="btn" id="btn-win" href="#">ดาวน์โหลดสำหรับ Windows</a>
       </div>
-      <div class="card" id="card-android">
+      <div class="plat reveal" id="card-android">
+        <span class="badge">✓ แนะนำสำหรับเครื่องนี้</span>
         <div class="head">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 9h9.6c.7 0 1.2.5 1.2 1.2v6.6c0 .7-.5 1.2-1.2 1.2H16v2.5a1 1 0 0 1-2 0V18h-4v2.5a1 1 0 0 1-2 0V18h-.8c-.7 0-1.2-.5-1.2-1.2v-6.6C6 9.5 6.5 9 7.2 9zM4 10a1 1 0 0 1 1 1v4.5a1 1 0 0 1-2 0V11a1 1 0 0 1 1-1zm16 0a1 1 0 0 1 1 1v4.5a1 1 0 0 1-2 0V11a1 1 0 0 1 1-1zM8.4 3.2l.9 1.5A5.9 5.9 0 0 1 12 4c1 0 1.9.2 2.7.7l.9-1.5.8.5-.9 1.5A5.4 5.4 0 0 1 18 8H6a5.4 5.4 0 0 1 2.5-3.8l-.9-1.5zM9.5 6a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4zm5 0a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4z"/></svg>
-          <h3>Android</h3><span class="badge">แนะนำสำหรับเครื่องนี้</span>
+          <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7.2 9h9.6c.7 0 1.2.5 1.2 1.2v6.6c0 .7-.5 1.2-1.2 1.2H16v2.5a1 1 0 0 1-2 0V18h-4v2.5a1 1 0 0 1-2 0V18h-.8c-.7 0-1.2-.5-1.2-1.2v-6.6C6 9.5 6.5 9 7.2 9zM4 10a1 1 0 0 1 1 1v4.5a1 1 0 0 1-2 0V11a1 1 0 0 1 1-1zm16 0a1 1 0 0 1 1 1v4.5a1 1 0 0 1-2 0V11a1 1 0 0 1 1-1zM8.4 3.2l.9 1.5A5.9 5.9 0 0 1 12 4c1 0 1.9.2 2.7.7l.9-1.5.8.5-.9 1.5A5.4 5.4 0 0 1 18 8H6a5.4 5.4 0 0 1 2.5-3.8l-.9-1.5zM9.5 6a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4zm5 0a.7.7 0 1 0 0 1.4.7.7 0 0 0 0-1.4z"/></svg></div>
+          <div><h3>Android</h3><div class="meta" id="android-meta">Android 8+ · 64-bit · แรม 4 GB+</div></div>
         </div>
-        <div class="meta" id="android-meta">Android 8 ขึ้นไป · 64-bit · แรม 4 GB+</div>
-        <ol>
+        <ol class="steps">
           <li>ดาวน์โหลดไฟล์ .apk</li>
-          <li>เปิดไฟล์ ถ้าถาม ให้อนุญาต <b>ติดตั้งจากแหล่งที่ไม่รู้จัก</b></li>
-          <li>กด <b>ติดตั้ง</b> แล้วเปิดเกม</li>
+          <li>เปิดไฟล์ ถ้าถาม ให้อนุญาต “ติดตั้งจากแหล่งที่ไม่รู้จัก”</li>
+          <li>กดติดตั้ง แล้วเปิดเกมได้เลย</li>
         </ol>
         <a class="btn" id="btn-android" href="#">ดาวน์โหลดสำหรับ Android</a>
       </div>
-      <div class="card" id="card-ios">
+      <div class="plat reveal" id="card-ios">
         <div class="head">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.9-.9-3.1-.8a4.6 4.6 0 0 0-3.9 2.4c-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.4 2.9 2.4s1.6-.8 3-.8 1.8.8 3 .7c1.3 0 2.1-1.1 2.8-2.3a9.6 9.6 0 0 0 1.3-2.6s-2.3-.9-2.3-4zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg>
-          <h3>iPhone / iPad</h3>
+          <div class="logo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.9-.9-3.1-.8a4.6 4.6 0 0 0-3.9 2.4c-1.7 2.9-.4 7.2 1.2 9.5.8 1.1 1.7 2.4 2.9 2.4s1.6-.8 3-.8 1.8.8 3 .7c1.3 0 2.1-1.1 2.8-2.3a9.6 9.6 0 0 0 1.3-2.6s-2.3-.9-2.3-4zM14.2 5.6c.6-.8 1.1-1.8 1-2.9-.9 0-2 .6-2.7 1.4-.6.7-1.1 1.8-1 2.8 1 .1 2-.5 2.7-1.3z"/></svg></div>
+          <div><h3>iPhone / iPad</h3><div class="meta">ยังไม่เปิดให้ดาวน์โหลด</div></div>
         </div>
-        <div class="meta">ยังไม่เปิดให้ดาวน์โหลด</div>
-        <p style="margin:0;color:var(--sub);font-size:15px">Apple อนุญาตให้ลงแอปผ่าน App Store เท่านั้น กำลังวางแผนเวอร์ชัน iOS ในอนาคต</p>
+        <p style="margin:0;color:var(--sub);font-size:15.5px">Apple อนุญาตให้ลงแอปผ่าน App Store เท่านั้น เวอร์ชัน iOS อยู่ในแผนอนาคต ระหว่างนี้เล่นบน Windows หรือ Android ได้ เซฟเดียวกันผ่านบัญชี</p>
         <a class="btn off" href="#">เร็ว ๆ นี้</a>
       </div>
     </div>
+    <p class="dlnote">ไฟล์ทุกเวอร์ชันอยู่ที่ <a href="https://github.com/MathusKhetanan/green-campus-svc/releases" rel="noopener">GitHub Releases</a></p>
   </div>
 </section>
 
-<section id="specs" style="padding-top:0">
-  <div class="wrap">
-    <h2>สเปกเครื่องที่แนะนำ</h2>
-    <p class="sub">เกมเลือกระดับกราฟิกให้อัตโนมัติตามการ์ดจอ ปรับเองได้ที่ ⚙️ ตั้งค่า → กราฟิก</p>
-    <div class="tbl">
-      <table>
-        <tr><th></th><th>ขั้นต่ำ (กราฟิกต่ำ)</th><th>แนะนำ (กราฟิกสูง)</th></tr>
-        <tr><td><b>ระบบ</b></td><td>Windows 10 64-bit</td><td>Windows 10/11 64-bit</td></tr>
-        <tr><td><b>CPU</b></td><td>Intel Core i5 รุ่น 8 / Ryzen 3</td><td>Intel Core i5 รุ่น 10+ / Ryzen 5</td></tr>
-        <tr><td><b>แรม</b></td><td>8 GB</td><td>16 GB</td></tr>
-        <tr><td><b>การ์ดจอ</b></td><td>Intel UHD 620 (รองรับ Vulkan)</td><td>GTX 1650 / RTX 2050 ขึ้นไป</td></tr>
-        <tr><td><b>พื้นที่</b></td><td colspan="2">ประมาณ 1 GB</td></tr>
-        <tr><td><b>อินเทอร์เน็ต</b></td><td colspan="2">ต้องใช้สำหรับบัญชี เล่นออนไลน์ และส่งกิจกรรม</td></tr>
-      </table>
+<section id="faq">
+  <div class="wrap two">
+    <div class="reveal">
+      <span class="eyebrow">สเปกเครื่อง</span>
+      <h2>เครื่องไหนเล่นได้บ้าง</h2>
+      <div class="tbl">
+        <table>
+          <tr><th></th><th>ขั้นต่ำ · กราฟิกต่ำ</th><th>แนะนำ · กราฟิกสูง</th></tr>
+          <tr><td>ระบบ</td><td>Windows 10 64-bit</td><td>Windows 10/11 64-bit</td></tr>
+          <tr><td>CPU</td><td>Core i5 รุ่น 8 / Ryzen 3</td><td>Core i5 รุ่น 10+ / Ryzen 5</td></tr>
+          <tr><td>แรม</td><td>8 GB</td><td>16 GB</td></tr>
+          <tr><td>การ์ดจอ</td><td>Intel UHD 620 (Vulkan)</td><td>GTX 1650 / RTX 2050+</td></tr>
+          <tr><td>พื้นที่</td><td colspan="2">ประมาณ 1 GB</td></tr>
+        </table>
+      </div>
+      <div class="tip">💡 เกมเลือกระดับกราฟิกให้อัตโนมัติตามการ์ดจอ ปรับเองได้ที่ ⚙️ ตั้งค่า → กราฟิก</div>
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">คำถามที่พบบ่อย</span>
+      <h2>สงสัยอะไร ดูตรงนี้</h2>
+      <details><summary>เล่นฟรีจริงไหม?</summary><p>ฟรีทั้งหมด ไม่มีเติมเงิน เหรียญในเกมได้จากภารกิจและฟาร์มเท่านั้น</p></details>
+      <details><summary>Windows เตือน “Windows protected your PC” อันตรายไหม?</summary><p>ไม่อันตราย ขึ้นเพราะเกมยังไม่ได้ซื้อใบรับรองผู้พัฒนาจาก Microsoft กด More info → Run anyway ได้เลย</p></details>
+      <details><summary>เล่นกับเพื่อนยังไง?</summary><p>ล็อกอินบัญชีในเกมแล้วเข้าวิทยาลัยได้เลย ทุกคนที่ออนไลน์อยู่แคมปัสเดียวกัน มุมขวาบนบอกจำนวนคนออนไลน์ กดปุ่ม “พูดคุย” เพื่อแชท</p></details>
+      <details><summary>เครื่องกระตุก ทำยังไง?</summary><p>ไปที่ ⚙️ ตั้งค่า → กราฟิก แล้วเลือก “ต่ำ” หรือลดความละเอียด 3D โน้ตบุ๊กการ์ดจอออนบอร์ดแนะนำระดับต่ำ</p></details>
+      <details><summary>เปลี่ยนเครื่องแล้วเซฟหายไหม?</summary><p>ไม่หาย ถ้าล็อกอินบัญชีไว้ ความคืบหน้าเก็บบนคลาวด์ ล็อกอินเครื่องใหม่ก็เล่นต่อได้ทันที</p></details>
     </div>
   </div>
 </section>
 
-<section id="faq" style="padding-top:0">
+<div class="final">
   <div class="wrap">
-    <h2>คำถามที่พบบ่อย</h2>
-    <details><summary>เล่นฟรีไหม?</summary><p>ฟรีทั้งหมด ไม่มีการเติมเงิน เหรียญในเกมได้จากการทำภารกิจและฟาร์มเท่านั้น</p></details>
-    <details><summary>Windows ขึ้นเตือน “Windows protected your PC” อันตรายไหม?</summary><p>ไม่อันตราย ขึ้นเพราะเกมยังไม่ได้ซื้อใบรับรองผู้พัฒนาจาก Microsoft กด More info → Run anyway ได้เลย</p></details>
-    <details><summary>เล่นกับเพื่อนยังไง?</summary><p>ล็อกอินบัญชีในเกม แล้วเข้าวิทยาลัยได้เลย ทุกคนที่ออนไลน์จะอยู่แคมปัสเดียวกัน มุมขวาบนจะบอกจำนวนคนออนไลน์ กดปุ่ม “พูดคุย” เพื่อแชท</p></details>
-    <details><summary>เครื่องกระตุก/ช้า ทำยังไง?</summary><p>ไปที่ ⚙️ ตั้งค่า → กราฟิก แล้วเลือก “ต่ำ” หรือลดความละเอียด 3D ลง โน้ตบุ๊กการ์ดจอออนบอร์ดแนะนำระดับต่ำ</p></details>
-    <details><summary>เซฟหายไหมถ้าเปลี่ยนเครื่อง?</summary><p>ไม่หาย ถ้าล็อกอินบัญชีไว้ ความคืบหน้าจะเก็บบนคลาวด์ ล็อกอินเครื่องใหม่ก็เล่นต่อได้ทันที</p></details>
+    <div class="box reveal">
+      <h2>พร้อมเข้าวิทยาลัยสีเขียวหรือยัง?</h2>
+      <p>ดาวน์โหลดฟรี ชวนเพื่อนมาเล่นด้วยกัน แล้วช่วยกันทำให้แคมปัสเขียวขึ้น</p>
+      <div class="btns">
+        <a class="btn gold" href="#download">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 3h2v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4 3.6 3.6zM5 19h14v2H5z"/></svg>
+          <span>ดาวน์โหลดเลย</span>
+        </a>
+      </div>
+    </div>
   </div>
-</section>
+</div>
 
 <footer>
   <div class="wrap">
-    <span>© 2026 Green Campus SVC · วิทยาลัยอาชีวศึกษาสุราษฎร์ธานี</span>
-    <span>เกมเพื่อการเรียนรู้สิ่งแวดล้อม</span>
+    <span class="brand"><img src="icon.svg" alt="">Green Campus SVC</span>
+    <span>© 2026 วิทยาลัยอาชีวศึกษาสุราษฎร์ธานี · เกมเพื่อการเรียนรู้สิ่งแวดล้อม</span>
+    <a href="https://github.com/MathusKhetanan/green-campus-svc" rel="noopener">GitHub</a>
   </div>
 </footer>
 
@@ -269,12 +454,11 @@ const DOWNLOADS = {
   android: { url: "https://github.com/MathusKhetanan/green-campus-svc/releases/latest/download/GreenCampusSVC-Android.apk", size: "205 MB" },
 };
 // ----------------------------------------
-document.getElementById("ver").textContent = DOWNLOADS.version;
+document.querySelectorAll(".v").forEach(e => e.textContent = DOWNLOADS.version);
 for (const k of ["windows", "android"]) {
   const d = DOWNLOADS[k], id = k === "windows" ? "win" : "android";
   const b = document.getElementById("btn-" + id);
-  if (d.url) { b.href = d.url; b.setAttribute("rel", "noopener"); }
-  else { b.classList.add("off"); b.textContent = "กำลังเตรียมไฟล์…"; }
+  if (d.url) { b.href = d.url; b.rel = "noopener"; } else { b.classList.add("off"); b.textContent = "กำลังเตรียมไฟล์…"; }
   if (d.size) document.getElementById(id + "-meta").textContent += " · " + d.size;
 }
 const ua = navigator.userAgent;
@@ -288,6 +472,59 @@ if (rec) {
 } else {
   document.getElementById("iosNote").hidden = false;
 }
+
+// nav background after scrolling
+const nav = document.getElementById("nav");
+const onScroll = () => nav.classList.toggle("solid", scrollY > 40);
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+// falling leaves
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (!reduce) {
+  const L = document.getElementById("leaves");
+  for (let i = 0; i < 14; i++) {
+    const s = document.createElement("span");
+    const size = 10 + Math.random() * 14;
+    s.style.left = Math.random() * 100 + "%";
+    s.style.width = s.style.height = size + "px";
+    s.style.setProperty("--dx", (Math.random() * 200 - 100) + "px");
+    s.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+    s.style.animationDuration = (12 + Math.random() * 14) + "s";
+    s.style.animationDelay = (-Math.random() * 20) + "s";
+    s.style.background = ["#8fe0a8", "#b8f0c6", "#ffe48a", "#6fcf8c"][i % 4];
+    L.appendChild(s);
+  }
+}
+
+// reveal on scroll + count-up
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  e.target.querySelectorAll("[data-to]").forEach(n => {
+    if (reduce) return;
+    const to = +n.dataset.to, t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 1200); n.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  io.unobserve(e.target);
+}), { threshold: 0.12 });
+document.querySelectorAll(".reveal").forEach(e => io.observe(e));
+
+// lightbox
+const items = [...document.querySelectorAll("#gal button")];
+const lb = document.getElementById("lb"), lbImg = document.getElementById("lbImg");
+let cur = 0;
+const show = i => { cur = (i + items.length) % items.length; const im = items[cur].querySelector("img"); lbImg.src = im.src; lbImg.alt = im.alt; };
+items.forEach((b, i) => { b.setAttribute("aria-label", "ขยายภาพ: " + b.querySelector("img").alt); b.addEventListener("click", () => { show(i); lb.classList.add("open"); document.getElementById("lbX").focus(); }); });
+const close = () => { lb.classList.remove("open"); items[cur].focus(); };
+document.getElementById("lbX").onclick = close;
+document.getElementById("lbP").onclick = () => show(cur - 1);
+document.getElementById("lbN").onclick = () => show(cur + 1);
+lb.addEventListener("click", e => { if (e.target === lb) close(); });
+addEventListener("keydown", e => {
+  if (!lb.classList.contains("open")) return;
+  if (e.key === "Escape") close(); else if (e.key === "ArrowLeft") show(cur - 1); else if (e.key === "ArrowRight") show(cur + 1);
+});
 </script>
 </body>
 </html>

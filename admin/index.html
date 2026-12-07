@@ -1,0 +1,2342 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Green Campus Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f2ea; --card: #ffffff; --card-2: #faf8f2; --ink: #1d2a22; --sub: #56645b; --muted: #87928a;
+  --line: #e6e1d3; --brand: #2f7d4f; --brand-d: #1f5c38; --brand-l: #e3f0e6; --on-brand: #ffffff;
+  --series: #008300; --track: #efece3;
+  --good: #0ca30c; --warn: #fab219; --serious: #ec835a; --crit: #d03b3b; --neutral: #9a9a92;
+  --good-t: #006300; --warn-t: #8a5a00; --crit-t: #b02a2a;
+  --shadow: 0 1px 2px rgba(30,40,30,.06), 0 6px 20px rgba(30,40,30,.06);
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121613; --card: #1b201c; --card-2: #20261f; --ink: #edf1ec; --sub: #b6c0b8; --muted: #88938b;
+    --line: #2d352f; --brand: #4caf74; --brand-d: #86d3a4; --brand-l: #1d3326; --on-brand: #0d1a12;
+    --series: #0ca30c; --track: #2a302b;
+    --good-t: #5fd35f; --warn-t: #fab219; --crit-t: #ff8a8a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121613; --card: #1b201c; --card-2: #20261f; --ink: #edf1ec; --sub: #b6c0b8; --muted: #88938b;
+  --line: #2d352f; --brand: #4caf74; --brand-d: #86d3a4; --brand-l: #1d3326; --on-brand: #0d1a12;
+  --series: #0ca30c; --track: #2a302b;
+  --good-t: #5fd35f; --warn-t: #fab219; --crit-t: #ff8a8a;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 "Sarabun", system-ui, sans-serif; }
+h1, h2, h3, .brand, button, .kpi-v, .nav a { font-family: "Prompt", "Sarabun", system-ui, sans-serif; }
+h1 { font-size: 24px; margin: 0; font-weight: 600; }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 600; }
+h3 { font-size: 15px; margin: 0 0 8px; font-weight: 600; }
+a { color: var(--brand-d); }
+[hidden] { display: none !important; }
+button { cursor: pointer; border: 0; border-radius: 10px; padding: 9px 16px; font-size: 14px; font-weight: 500;
+  background: var(--card-2); color: var(--ink); border: 1px solid var(--line); }
+button:hover { filter: brightness(.97); }
+button:disabled { opacity: .55; cursor: default; }
+button.primary { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+button.danger { background: transparent; color: var(--crit-t); border-color: var(--crit); }
+button.ok { background: var(--good-t); color: #fff; border-color: var(--good-t); }
+button.ghost { background: transparent; border-color: transparent; color: var(--sub); }
+button.sm { padding: 5px 11px; font-size: 13px; border-radius: 8px; }
+input, select, textarea { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; padding: 9px 12px; min-width: 0; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-size: 13px; color: var(--sub); font-weight: 600; background: var(--card-2); position: sticky; top: 0; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tbody tr.click { cursor: pointer; }
+tbody tr.click:hover { background: var(--brand-l); }
+
+/* ---------- login */
+#login { min-height: 100vh; display: grid; grid-template-columns: 1.1fr 1fr; }
+.login-art { background: linear-gradient(150deg, #2f7d4f 0%, #1c5a36 55%, #154a2c 100%); color: #fff; padding: 56px;
+  display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; }
+.login-art::after { content: ""; position: absolute; width: 520px; height: 520px; border-radius: 50%;
+  right: -180px; bottom: -200px; background: radial-gradient(circle, rgba(255,255,255,.12), transparent 70%); }
+.login-art .brand { font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.login-art h1 { font-size: 40px; line-height: 1.25; margin: 0 0 14px; }
+.login-art p { font-size: 17px; opacity: .88; max-width: 460px; margin: 0; }
+.login-art ul { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 10px; font-size: 16px; }
+.login-art li::before { content: "✓"; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(255,255,255,.18); margin-right: 10px; font-size: 13px; }
+.login-box { display: grid; place-items: center; padding: 32px 16px; }
+.login-card { width: 100%; max-width: 400px; }
+.login-card h2 { font-size: 28px; margin-bottom: 6px; }
+.login-card .lead { color: var(--sub); margin: 0 0 26px; }
+.field { display: grid; gap: 6px; margin-bottom: 16px; }
+.field label { font-size: 14px; font-weight: 600; color: var(--sub); }
+.field input { padding: 12px 14px; font-size: 16px; }
+.pw { position: relative; }
+.pw input { width: 100%; padding-right: 64px; }
+.pw button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); }
+.err { background: color-mix(in srgb, var(--crit) 12%, transparent); color: var(--crit-t); border-radius: 10px;
+  padding: 10px 14px; margin-bottom: 16px; font-size: 14px; }
+.login-card button.primary { width: 100%; padding: 13px; font-size: 16px; }
+.login-card .foot { color: var(--muted); font-size: 13px; margin-top: 22px; }
+
+/* ---------- app shell */
+.app { display: grid; grid-template-columns: 244px 1fr; min-height: 100vh; }
+.side { background: var(--card); border-right: 1px solid var(--line); padding: 20px 14px; position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; gap: 18px; }
+.side .brand { font-size: 17px; font-weight: 600; display: flex; gap: 10px; align-items: center; padding: 0 8px; }
+.logo { width: 34px; height: 34px; border-radius: 10px; background: var(--brand); display: grid; place-items: center; flex: none; }
+.logo svg { width: 20px; height: 20px; }
+.brand small { display: block; font-family: "Sarabun"; font-weight: 500; color: var(--muted); font-size: 12px; }
+.nav { display: grid; gap: 2px; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: var(--sub);
+  text-decoration: none; font-size: 14.5px; font-weight: 500; }
+.nav a:hover { background: var(--card-2); color: var(--ink); }
+.nav a.on { background: var(--brand-l); color: var(--brand-d); }
+.nav svg { width: 18px; height: 18px; flex: none; }
+.nav .badge { margin-left: auto; background: var(--warn); color: #3b2a00; border-radius: 20px; padding: 0 8px; font-size: 12px; font-weight: 700; }
+.side .me { margin-top: auto; border-top: 1px solid var(--line); padding: 14px 8px 0; font-size: 13px; color: var(--sub); word-break: break-all; }
+.side .me b { color: var(--ink); display: block; font-size: 14px; }
+.main { min-width: 0; padding: 22px 28px 48px; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+.top .sp { flex: 1; }
+.top .upd { color: var(--muted); font-size: 13px; }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent;
+  border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -2px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+.card.flush { padding: 0; overflow: hidden; }
+.card .hd { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.card .hd h2 { margin: 0; }
+.card .hd .sub { color: var(--muted); font-size: 13px; }
+.card .hd .sp { flex: 1; }
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.kpi { cursor: default; }
+.kpi.link { cursor: pointer; }
+.kpi.link:hover { border-color: var(--brand); }
+.kpi-l { color: var(--sub); font-size: 14px; font-weight: 500; }
+.kpi-v { font-size: 34px; font-weight: 600; line-height: 1.2; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+.kpi-s { color: var(--muted); font-size: 13px; }
+.kpi.alert { border-color: var(--warn); background: color-mix(in srgb, var(--warn) 9%, var(--card)); }
+.mt { margin-top: 16px; }
+.empty { color: var(--muted); text-align: center; padding: 28px 12px; }
+.note { background: color-mix(in srgb, var(--warn) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; font-size: 14px; }
+code { background: var(--card-2); border: 1px solid var(--line); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+
+/* ---------- charts: horizontal bars */
+.hbar { display: grid; gap: 7px; }
+.hb-row { display: grid; grid-template-columns: minmax(90px, 38%) 1fr 64px; align-items: center; gap: 10px; padding: 3px 4px; border-radius: 8px; }
+.hb-row:hover { background: var(--card-2); }
+.hb-l { font-size: 13.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-t { height: 14px; position: relative; }
+.hb-f { height: 100%; background: var(--series); border-radius: 0 4px 4px 0; min-width: 2px; }
+.hb-v { font-size: 13.5px; text-align: right; font-variant-numeric: tabular-nums; color: var(--sub); font-weight: 600; }
+.stk { display: flex; gap: 2px; height: 14px; }
+.stk i { display: block; height: 100%; }
+.stk i:last-child { border-radius: 0 4px 4px 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--sub); margin-bottom: 10px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
+#tip { position: fixed; z-index: 90; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 13px; padding: 7px 11px;
+  border-radius: 8px; max-width: 280px; box-shadow: 0 4px 14px rgba(0,0,0,.2); white-space: pre-line; }
+
+/* ---------- chips / status */
+.chip { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; padding: 2px 9px; border-radius: 20px;
+  background: var(--card-2); border: 1px solid var(--line); color: var(--sub); white-space: nowrap; }
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.st i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.stars { color: #e2a400; letter-spacing: 1px; }
+.stars .off { color: var(--line); }
+.bar-mini { display: inline-block; width: 70px; height: 7px; background: var(--track); border-radius: 4px; vertical-align: middle; margin-right: 6px; overflow: hidden; }
+.bar-mini i { display: block; height: 100%; background: var(--series); }
+
+/* ---------- filters */
+.filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.filters input[type=search] { flex: 1 1 220px; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.tabs button { background: var(--card); }
+.tabs button.on { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.tabs .n { opacity: .8; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+/* ---------- review cards */
+.rv-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+.rv { display: grid; grid-template-columns: 170px 1fr; gap: 0; padding: 0; overflow: hidden; }
+.rv-img { background: var(--card-2) center/cover no-repeat; min-height: 190px; display: grid; place-items: center; color: var(--muted);
+  font-size: 13px; cursor: zoom-in; border-right: 1px solid var(--line); }
+.rv-img.none { cursor: default; }
+.rv-b { padding: 14px 16px; display: grid; gap: 6px; align-content: start; min-width: 0; }
+.rv-n { font-weight: 700; font-size: 15.5px; }
+.rv-m { color: var(--sub); font-size: 13px; }
+.rv-a { font-weight: 600; }
+.rv-note { background: var(--card-2); border-radius: 8px; padding: 7px 10px; font-size: 13.5px; color: var(--sub); }
+.ai { font-size: 13px; }
+.ai summary { cursor: pointer; color: var(--sub); }
+.ai ul { margin: 6px 0 0; padding-left: 18px; }
+.ai .y { color: var(--good-t); } .ai .x { color: var(--crit-t); }
+.aiv { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: var(--chip, rgba(0,0,0,.04)); margin-top: 6px; }
+.aiv.y b { color: var(--good-t); } .aiv.x b { color: var(--crit-t); } .aiv.m b { color: #b7791f; }
+button.aibtn { font-size: 13px; padding: 6px 10px; }
+.aibar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+.aibar-b { display: flex; gap: 8px; flex-wrap: wrap; }
+.rv-act { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.rv-act button { flex: 1; }
+
+/* ---------- drawer / modal */
+.scrim { position: fixed; inset: 0; background: rgba(10,20,14,.45); z-index: 50; }
+.drawer { position: fixed; top: 0; right: 0; height: 100vh; width: min(720px, 100vw); background: var(--bg); z-index: 60;
+  overflow-y: auto; box-shadow: -10px 0 30px rgba(0,0,0,.18); padding: 22px 24px 40px; }
+.drawer .x { position: absolute; right: 16px; top: 16px; }
+.dh { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; padding-right: 48px; }
+.avatar { width: 56px; height: 56px; border-radius: 16px; background: var(--brand-l); color: var(--brand-d); display: grid; place-items: center;
+  font: 600 24px "Prompt"; flex: none; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+.facts div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.facts b { display: block; font: 600 20px "Prompt"; }
+.facts span { color: var(--muted); font-size: 12.5px; }
+.modal { position: fixed; z-index: 70; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(520px, calc(100vw - 32px));
+  background: var(--card); border-radius: 16px; padding: 22px; box-shadow: 0 20px 60px rgba(0,0,0,.3); max-height: calc(100vh - 32px); overflow: auto; }
+.modal.img { width: auto; max-width: calc(100vw - 32px); padding: 10px; }
+.modal.img img { display: block; max-width: calc(100vw - 52px); max-height: calc(100vh - 52px); border-radius: 10px; }
+.modal textarea { width: 100%; min-height: 90px; resize: vertical; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.quick button { font-size: 13px; padding: 5px 10px; }
+.row-end { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+#toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 95; display: grid; gap: 8px; }
+.tst { background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-size: 14.5px; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+.tst.err { background: var(--crit); color: #fff; }
+.tblwrap { overflow-x: auto; max-height: 70vh; }
+.kpi-v small { font-size: 15px; font-weight: 500; color: var(--sub); }
+.act-list, .rw-list { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); }
+.act, .rw { display: grid; gap: 8px; align-content: start; }
+.act.off, .rw.off { opacity: .62; }
+.act-top { display: flex; gap: 10px; align-items: flex-start; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.act-seat { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; }
+.rw-top { display: flex; gap: 12px; align-items: center; }
+.rw-ico { width: 52px; height: 52px; border-radius: 14px; background: var(--brand-l); display: grid; place-items: center; font-size: 28px; flex: none; }
+.rw-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.stock { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 14px; color: var(--sub); }
+.stock b { font: 600 22px "Prompt"; color: var(--ink); min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+.form2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+.form2 .field { margin-bottom: 10px; }
+.form2 .span2 { grid-column: 1 / -1; }
+.form2 input, .form2 select, .form2 textarea { width: 100%; }
+.form2 .filters input { width: auto; flex: 1 1 140px; }
+.form4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.form4 input { width: 100%; }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); margin: 4px 0; cursor: pointer; }
+.form2 .chk input, .chk input { width: auto; flex: none; margin: 0; }
+.rw-ico { overflow: hidden; }
+.rw-ico img, .imgprev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.imgpick { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.imgprev { width: 104px; height: 104px; border-radius: 16px; background: var(--brand-l); display: grid; place-items: center; font-size: 44px; overflow: hidden; flex: none; border: 1px solid var(--line); }
+.filebtn { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 10px; border: 1px solid var(--brand); color: var(--brand-d); font: 500 14px "Prompt"; cursor: pointer; background: var(--card); }
+.filebtn:hover { background: var(--brand-l); }
+.seg { display: flex; gap: 14px; padding: 9px 0; }
+.seg label { display: flex; gap: 6px; align-items: center; font-weight: 500; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.seg input { width: auto !important; }
+.map { height: 260px; border-radius: 12px; border: 1px solid var(--line); overflow: hidden; background: var(--card-2); }
+.modal.wide { width: min(780px, calc(100vw - 32px)); }
+.modal .x { margin: -6px -6px 0 0; }
+.reader { width: 100%; max-width: 360px; margin: 0 auto; border-radius: 12px; overflow: hidden; }
+.verdict { border-radius: 12px; padding: 12px 14px; font-weight: 600; font-size: 15.5px; }
+.verdict.ok { background: color-mix(in srgb, var(--good) 14%, transparent); color: var(--good-t); }
+.verdict.bad { background: color-mix(in srgb, var(--crit) 12%, transparent); color: var(--crit-t); }
+.verdict .rv-m { font-weight: 400; margin-top: 4px; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14.5px; margin-bottom: 8px; }
+.kv span { color: var(--muted); }
+.hist { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.hist span:nth-child(2) { flex: 1; }
+@media (max-width: 640px) { .form2 { grid-template-columns: 1fr; } .form4 { grid-template-columns: 1fr 1fr; } }
+.tblwrap th, .tblwrap td { white-space: nowrap; }
+
+@media (max-width: 1100px) { .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g2 { grid-template-columns: 1fr; } }
+@media (max-width: 860px) {
+  #login { grid-template-columns: 1fr; }
+  .login-art { padding: 28px 20px; }
+  .login-art h1 { font-size: 28px; }
+  .login-art ul { display: none; }
+  .app { grid-template-columns: 1fr; }
+  .side { position: sticky; height: auto; flex-direction: row; align-items: center; padding: 10px 16px; gap: 10px; z-index: 20; overflow-x: auto; }
+  .side .brand div, .side .me { display: none; }
+  .nav { display: flex; gap: 4px; }
+  .nav a { white-space: nowrap; padding: 8px 10px; }
+  .nav a span.t { display: none; }
+  .nav a.on span.t { display: inline; }
+  .main { padding: 16px 16px 40px; }
+  .rv { grid-template-columns: 1fr; }
+  .rv-img { min-height: 200px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .drawer { padding: 18px 16px 40px; }
+}
+@media (max-width: 520px) { .g4 { grid-template-columns: 1fr 1fr; } .kpi-v { font-size: 28px; } .hb-row { grid-template-columns: 96px 1fr 52px; } }
+
+/* =================================================================== theme v2: admin layout */
+:root {
+  --bg: #eef2f0; --side-bg: #1d3530; --side-bg-2: #172b27; --side-ink: #b8cbc3; --side-mute: #7b968b; --side-acc: #43d18f;
+  --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s6: #008300;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #101412; --side-bg: #0f1c19; --side-bg-2: #0b1513;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; }
+}
+:root[data-theme="dark"] { --bg: #101412; --side-bg: #0f1c19; --side-bg-2: #0b1513;
+  --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s6: #0ca30c; }
+
+/* ---- shell */
+.app { grid-template-columns: 250px 1fr; transition: grid-template-columns .25s ease; }
+.side { background: var(--side-bg); border-right: 0; padding: 0; gap: 0; color: var(--side-ink); }
+.side .brand { padding: 18px 20px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.06); font-size: 18px; }
+.side .brand small { color: var(--side-mute); }
+.side .logo { background: var(--side-acc); }
+.prof { display: flex; gap: 12px; align-items: center; padding: 18px 20px; }
+.prof div span { font-size: 13px; color: var(--side-mute); display: block; }
+.prof b { color: #fff; font: 600 15px "Prompt"; display: block; line-height: 1.3; word-break: break-word; }
+.pava { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; font: 600 22px "Prompt";
+  color: #fff; background: linear-gradient(135deg, #3fbf7f, #1f7a55); box-shadow: 0 0 0 3px rgba(255,255,255,.14); }
+.pava.sm { width: 32px; height: 32px; font-size: 14px; box-shadow: none; }
+.nav { padding: 6px 0 12px; gap: 0; overflow-y: auto; flex: 1; }
+.nav-sec { font: 600 11.5px "Prompt"; letter-spacing: .08em; color: var(--side-mute); padding: 16px 22px 6px; text-transform: uppercase; }
+.nav a { border-radius: 0; padding: 11px 22px; color: var(--side-ink); border-left: 3px solid transparent; font-size: 14.5px; }
+.nav a:hover { background: rgba(255,255,255,.05); color: #fff; }
+.nav a.on { background: var(--side-bg-2); color: #fff; border-left-color: var(--side-acc); }
+.nav a.on svg { color: var(--side-acc); }
+.side-foot { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--side-bg-2); }
+.side-foot button { background: transparent; border: 0; border-radius: 0; color: var(--side-mute); padding: 12px 0; display: grid; place-items: center; }
+.side-foot button:hover { color: #fff; background: rgba(255,255,255,.05); }
+.side-foot svg, .topbar svg { width: 18px; height: 18px; }
+body { background: var(--bg); }
+.main { padding: 0; }
+.topbar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: var(--card);
+  border-bottom: 1px solid var(--line); box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+.topbar h1 { font-size: 20px; }
+.topbar .sp { flex: 1; }
+.topbar .upd { color: var(--muted); font-size: 13px; }
+.iconbtn { background: transparent; border: 0; padding: 8px; border-radius: 10px; color: var(--sub); position: relative; display: grid; place-items: center; }
+.iconbtn:hover { background: var(--card-2); color: var(--ink); }
+.bell-n { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; border-radius: 9px; background: var(--s3); color: #fff;
+  font: 700 11px/18px "Prompt"; padding: 0 5px; text-align: center; }
+.uchip { display: flex; align-items: center; gap: 8px; font: 500 14px "Prompt"; color: var(--ink); padding: 4px 10px 4px 4px; border-radius: 22px; }
+.content { padding: 20px 24px 48px; }
+body.mini .app { grid-template-columns: 72px 1fr; }
+body.mini .side .brand div, body.mini .prof div, body.mini .nav-sec, body.mini .nav a .t, body.mini .nav .badge { display: none; }
+body.mini .side .brand, body.mini .prof { justify-content: center; padding-left: 0; padding-right: 0; }
+body.mini .pava { width: 40px; height: 40px; font-size: 17px; }
+body.mini .nav a { justify-content: center; padding: 12px 0; }
+body.mini .side-foot { grid-template-columns: 1fr; }
+
+/* ---- panels */
+.card { border-radius: 10px; }
+.panel { padding: 0; }
+.panel > header { display: flex; align-items: baseline; gap: 8px; padding: 14px 18px 10px; margin: 0 18px; padding-left: 0; padding-right: 0; border-bottom: 2px solid var(--line); }
+.panel > header h2 { margin: 0; font-size: 17px; font-weight: 500; color: var(--ink); }
+.panel > header small { color: var(--muted); font-size: 12.5px; }
+.panel > header .tools { margin-left: auto; display: flex; gap: 2px; }
+.panel > header .tools button { background: transparent; border: 0; padding: 2px 6px; color: var(--muted); font-size: 13px; transition: transform .2s; }
+.panel > header .tools button:hover { color: var(--ink); }
+.panel .pbody { padding: 14px 18px 18px; }
+.panel.closed .pbody { display: none; }
+.panel.closed > header { border-bottom-color: transparent; }
+.panel.closed > header .tools button { transform: rotate(180deg); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.gmain { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .g3, .gmain { grid-template-columns: 1fr; } }
+
+/* ---- KPI strip */
+.kstrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); margin-bottom: 18px; }
+.kc { padding: 14px 18px 12px; border-left: 1px solid var(--line); min-width: 0; }
+.kc:nth-child(4n+1) { border-left: 0; }
+.kc:nth-child(n+5) { border-top: 1px solid var(--line); }
+@media (min-width: 1500px) { .kstrip { grid-template-columns: repeat(8, minmax(0, 1fr)); } .kc:nth-child(4n+1) { border-left: 1px solid var(--line); } .kc:first-child { border-left: 0; } .kc:nth-child(n+5) { border-top: 0; } }
+@media (max-width: 700px) { .kstrip { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kc { border-left: 0 !important; border-top: 1px solid var(--line) !important; } .kc:nth-child(-n+2) { border-top: 0 !important; } .kc:nth-child(2n) { border-left: 1px solid var(--line) !important; } }
+.kc .l { display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc .l svg { width: 14px; height: 14px; flex: none; }
+.kc .v { font: 600 30px/1.25 "Prompt"; color: var(--ink); font-variant-numeric: tabular-nums; margin: 4px 0 2px; white-space: nowrap; }
+.kc .v small { font-size: 14px; font-weight: 500; color: var(--sub); margin-left: 3px; }
+.kc.hot .v { color: var(--warn-t); }
+.kc.go { cursor: pointer; }
+.kc.go:hover { background: var(--card-2); }
+.kc .t { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kc .t b { font-weight: 600; }
+.up { color: var(--good-t); } .down { color: var(--crit-t); }
+
+/* ---- area chart */
+.area-wrap { position: relative; }
+.area { width: 100%; height: auto; display: block; overflow: visible; }
+.area .grid line { stroke: var(--line); stroke-width: 1; }
+.area .ax { fill: var(--muted); font: 11px "Sarabun"; }
+.area .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.area .hair { stroke: var(--sub); stroke-width: 1; stroke-dasharray: 3 3; }
+.area .dot { stroke: var(--card); stroke-width: 2; }
+.legend i.sw { width: 12px; height: 4px; border-radius: 2px; }
+.perf { display: grid; gap: 14px; }
+.perf .row { display: grid; gap: 5px; font-size: 13.5px; }
+.perf .row div:first-child { display: flex; gap: 8px; }
+.perf .row div:first-child span:first-child { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+.perf .row .rv-m { font-variant-numeric: tabular-nums; }
+.pbar { height: 9px; background: var(--track); border-radius: 5px; overflow: hidden; }
+.pbar i { display: block; height: 100%; background: var(--s3); border-radius: 0 5px 5px 0; }
+
+/* ---- donut + gauge */
+.donut-wrap { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; }
+@media (max-width: 520px) { .donut-wrap { grid-template-columns: 1fr; justify-items: center; } }
+.donut-wrap svg { width: 170px; height: 170px; }
+.donut-wrap .seg { transition: opacity .15s; }
+.donut-wrap .seg:hover { opacity: .8; }
+.dleg { display: grid; gap: 8px; font-size: 13.5px; width: 100%; }
+.dleg div { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; }
+.dleg i { width: 12px; height: 12px; border-radius: 3px; }
+.dleg b { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
+.gauge { text-align: center; }
+.gauge svg { width: 100%; max-width: 260px; height: auto; }
+.gauge .gv { font: 600 34px "Prompt"; fill: var(--ink); }
+.gauge .gl { font: 12px "Sarabun"; fill: var(--muted); }
+.gauge-sub { display: flex; justify-content: space-between; max-width: 240px; margin: 2px auto 10px; font-size: 13px; color: var(--muted); }
+.mini-list { display: grid; gap: 2px; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 4px; }
+.mini-list a { display: flex; gap: 10px; align-items: center; color: var(--sub); text-decoration: none; padding: 6px 4px; border-radius: 8px; font-size: 14px; cursor: pointer; }
+.mini-list a:hover { background: var(--card-2); color: var(--ink); }
+.mini-list a b { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* ---- timeline */
+.tl { list-style: none; margin: 0; padding: 0 0 0 4px; }
+.tl li { position: relative; padding: 0 0 14px 22px; border-left: 2px solid var(--line); margin-left: 6px; }
+.tl li:last-child { padding-bottom: 0; }
+.tl li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--dotc, var(--s1)); }
+.tl .tt { font-size: 14px; color: var(--ink); }
+.tl .tm { font-size: 12px; color: var(--muted); }
+
+/* ---- motion */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes draw { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.anim > * { animation: rise .45s ease both; }
+.anim > *:nth-child(2) { animation-delay: .05s; } .anim > *:nth-child(3) { animation-delay: .1s; } .anim > *:nth-child(4) { animation-delay: .15s; }
+.anim > *:nth-child(5) { animation-delay: .2s; } .anim > *:nth-child(6) { animation-delay: .25s; }
+.hb-f, .pbar i, .bar-mini i { transform-origin: left; animation: grow .8s cubic-bezier(.2,.7,.2,1) both; }
+.area .ln { stroke-dasharray: var(--len, 1200); animation: draw 1.2s ease both; }
+.area .fill { animation: fadein 1s .3s ease both; }
+.donut-wrap .seg { animation: fadein .6s ease both; }
+
+/* =================================================================== login motion */
+.login-art { background: linear-gradient(135deg, #1f7a4d, #155f3a 35%, #0f4a2e 65%, #1d6b45); background-size: 300% 300%; animation: bgshift 18s ease infinite; }
+@keyframes bgshift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+.login-art > * { position: relative; z-index: 1; }
+.leaves { position: absolute !important; inset: 0; overflow: hidden; pointer-events: none; z-index: 0 !important; }
+.leaves svg { position: absolute; top: -60px; opacity: .0; animation: leaf linear infinite; }
+@keyframes leaf {
+  0% { transform: translate(0, -40px) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o, .5); }
+  50% { transform: translate(var(--dx, 40px), 50vh) rotate(180deg); }
+  90% { opacity: var(--o, .5); }
+  100% { transform: translate(calc(var(--dx, 40px) * -0.6), 105vh) rotate(360deg); opacity: 0; }
+}
+.rings { position: absolute !important; right: -140px; bottom: -140px; width: 520px; height: 520px; z-index: 0 !important; pointer-events: none; }
+.rings i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.16); animation: ring 6s ease-out infinite; }
+.rings i:nth-child(2) { animation-delay: 2s; } .rings i:nth-child(3) { animation-delay: 4s; }
+@keyframes ring { from { transform: scale(.35); opacity: .9; } to { transform: scale(1.15); opacity: 0; } }
+.login-art .logo { animation: pulse 3.2s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255,255,255,.35); } 50% { box-shadow: 0 0 0 10px rgba(255,255,255,0); } }
+.sprout { width: 150px; height: 120px; margin-bottom: 8px; }
+.sprout path { fill: none; stroke: #c9f2d6; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 260; stroke-dashoffset: 260; animation: draw 2.4s .3s ease forwards; --len: 260; }
+.sprout .lf { fill: rgba(201,242,214,.22); animation: draw 2.4s .9s ease forwards, sway 4s 3s ease-in-out infinite; transform-origin: 75px 70px; }
+@keyframes sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-4deg); } }
+.login-art h1, .login-art p, .login-art li { animation: rise .7s ease both; }
+.login-art p { animation-delay: .15s; } .login-art li:nth-child(1) { animation-delay: .3s; } .login-art li:nth-child(2) { animation-delay: .42s; } .login-art li:nth-child(3) { animation-delay: .54s; }
+.login-box { background: radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 55%), var(--bg); }
+.login-card { animation: cardin .7s cubic-bezier(.2,.8,.2,1) both; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 34px 32px; box-shadow: 0 20px 60px rgba(20,50,30,.12); }
+@keyframes cardin { from { opacity: 0; transform: translateY(24px) scale(.98); } to { opacity: 1; transform: none; } }
+.login-card .field { animation: rise .5s ease both; }
+.login-card .field:nth-of-type(1) { animation-delay: .25s; } .login-card .field:nth-of-type(2) { animation-delay: .35s; }
+.login-card input { transition: border-color .2s, box-shadow .2s; }
+.login-card input:focus { outline: 0; border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+.login-card button.primary { position: relative; overflow: hidden; transition: transform .15s, box-shadow .2s; }
+.login-card button.primary:hover { transform: translateY(-1px); box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 35%, transparent); }
+.login-card button.primary::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-20deg); animation: shine 3.5s 1.2s ease-in-out infinite; }
+@keyframes shine { 0% { left: -60%; } 30%, 100% { left: 130%; } }
+.shake { animation: shake .4s ease !important; }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-10px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.welcome-out { animation: outzoom .45s ease forwards !important; }
+@keyframes outzoom { to { opacity: 0; transform: scale(.96) translateY(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .leaves, .rings { display: none; }
+  .sprout path { stroke-dashoffset: 0; }
+}
+@media (max-width: 860px) {
+  .app, body.mini .app { grid-template-columns: 1fr; }
+  .side { flex-direction: row; align-items: center; height: auto; position: sticky; top: 0; z-index: 20; padding: 0 8px; }
+  .side .brand { border: 0; padding: 8px 6px; }
+  .side .brand div, .prof, .nav-sec, .side-foot { display: none; }
+  .nav { display: flex; flex-direction: row; padding: 0; overflow-x: auto; flex: 1; }
+  .nav a { border-left: 0; border-bottom: 3px solid transparent; padding: 12px 12px; }
+  .nav a.on { border-bottom-color: var(--side-acc); }
+  .topbar { position: static; }
+  .uchip { display: none; }
+  .topbar { padding: 10px 16px; flex-wrap: wrap; }
+  .topbar .upd, .uchip span:last-child, #menuBtn { display: none; }
+  .content { padding: 16px 16px 40px; }
+  .login-card { padding: 26px 20px; }
+}
+
+/* =================================================================== login card v2 */
+.login-box { position: relative; overflow: hidden;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand) 14%, transparent) 1px, transparent 1.6px) 0 0 / 22px 22px, var(--bg); }
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; pointer-events: none; animation: blob 16s ease-in-out infinite; }
+.blob.b1 { width: 380px; height: 380px; background: #7fd7a4; top: -90px; right: -80px; }
+.blob.b2 { width: 320px; height: 320px; background: #b9e8f0; bottom: -100px; left: -60px; animation-delay: -8s; }
+@keyframes blob { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-30px, 30px) scale(1.12); } }
+:root[data-theme="dark"] .blob { opacity: .18; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blob { opacity: .18; } }
+.login-card { position: relative; z-index: 1; max-width: 440px; padding: 36px 38px 28px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--brand) 14%, var(--line));
+  background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(10px);
+  box-shadow: 0 30px 80px -20px rgba(20, 60, 35, .28), 0 2px 6px rgba(20, 60, 35, .06); }
+.login-card::before { content: ""; position: absolute; left: 32px; right: 32px; top: -1px; height: 4px; border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #43d18f, #2f7d4f, #1baf7a); }
+.lc-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+.lc-badge { width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, #43d18f, #1f7a55); box-shadow: 0 10px 24px -8px rgba(31, 122, 85, .6); animation: badge 4s ease-in-out infinite; }
+.lc-badge svg { width: 26px; height: 26px; }
+@keyframes badge { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-4deg); } }
+.lc-pill { font: 600 12.5px "Prompt"; color: var(--brand-d); background: var(--brand-l); padding: 5px 12px; border-radius: 20px; }
+.login-card h2 { font-size: 30px; margin: 0 0 6px; }
+.login-card .lead { margin: 0 0 24px; font-size: 15px; }
+.ifield { position: relative; display: flex; align-items: center; }
+.ifield > svg { position: absolute; left: 14px; width: 19px; height: 19px; color: var(--muted); pointer-events: none; transition: color .2s; }
+.ifield input { width: 100%; padding: 13px 46px 13px 44px !important; border-radius: 12px; background: var(--card-2); border: 1.5px solid var(--line); font-size: 15.5px; }
+.ifield input:focus { background: var(--card); }
+.ifield:focus-within > svg { color: var(--brand); }
+.ifield .eye { position: absolute; right: 6px; background: transparent; border: 0; padding: 7px; border-radius: 8px; color: var(--muted); display: grid; place-items: center; }
+.ifield .eye svg { width: 19px; height: 19px; }
+.ifield .eye:hover { color: var(--ink); background: var(--card-2); }
+.ifield .eye.on { color: var(--brand); }
+.lc-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -2px 0 18px; flex-wrap: wrap; }
+.lc-row .chk { font-size: 14px; color: var(--sub); }
+.lc-row .chk input { accent-color: var(--brand); width: 16px; height: 16px; }
+.linkbtn { background: transparent; border: 0; padding: 4px 2px; color: var(--brand-d); font: 600 14px "Prompt"; }
+.linkbtn:hover { text-decoration: underline; filter: none; }
+.lc-btn { display: flex !important; align-items: center; justify-content: center; gap: 10px; padding: 14px !important; font-size: 16.5px !important; border-radius: 12px !important;
+  background: linear-gradient(135deg, #36a46a, #24734b) !important; border: 0 !important; }
+.lc-btn svg { width: 19px; height: 19px; transition: transform .2s; }
+.lc-btn:hover svg { transform: translateX(4px); }
+.lc-note { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; line-height: 1.5;
+  background: color-mix(in srgb, var(--s1) 8%, transparent); color: var(--sub); border: 1px solid color-mix(in srgb, var(--s1) 18%, transparent); }
+.lc-note svg { width: 18px; height: 18px; flex: none; color: var(--s1); margin-top: 1px; }
+.lc-foot { display: flex; gap: 7px; align-items: center; justify-content: center; margin-top: 18px; font-size: 12.5px; color: var(--muted); }
+.lc-foot svg { width: 15px; height: 15px; color: var(--good-t); }
+.login-card .lc-head, .login-card h2, .login-card .lead { animation: rise .5s ease both; }
+.login-card h2 { animation-delay: .08s; } .login-card .lead { animation-delay: .14s; }
+.lc-row, .lc-btn, .lc-note, .lc-foot { animation: rise .5s ease both; }
+.lc-row { animation-delay: .42s; } .lc-btn { animation-delay: .5s; } .lc-note { animation-delay: .58s; } .lc-foot { animation-delay: .64s; }
+@media (max-width: 860px) { .login-card { padding: 28px 22px 22px; } .blob { display: none; } }
+
+/* =================================================================== login card v3: minimal / premium */
+.login-box { background:
+  linear-gradient(color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, color-mix(in srgb, var(--ink) 5%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+  radial-gradient(ellipse at 70% 20%, color-mix(in srgb, var(--brand) 10%, transparent), transparent 60%), var(--bg); }
+.blob.b2 { display: none; }
+.blob.b1 { opacity: .22; width: 460px; height: 460px; }
+.login-card { max-width: 420px; padding: 34px 36px 26px; border-radius: 18px; background: var(--card); backdrop-filter: none;
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 24px 60px -24px rgba(10, 30, 20, .35), 0 0 0 6px color-mix(in srgb, var(--ink) 2.5%, transparent); }
+.login-card::before { left: 36px; right: auto; width: 44px; height: 2px; top: 0; border-radius: 0; background: var(--brand); }
+.lc-head { gap: 10px; margin-bottom: 26px; }
+.lc-mark { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--card); background: var(--ink); }
+.lc-mark svg { width: 18px; height: 18px; }
+.lc-eyebrow { font: 500 11.5px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .12em; color: var(--sub); }
+.lc-status { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px "JetBrains Mono", ui-monospace, monospace; color: var(--muted); }
+.lc-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); animation: live 2.4s ease-out infinite; }
+@keyframes live { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 55%, transparent); } 100% { box-shadow: 0 0 0 8px transparent; } }
+.login-card h2 { font: 600 26px "Prompt"; letter-spacing: -.01em; margin: 0 0 6px; }
+.login-card .lead { font-size: 14.5px; color: var(--muted); margin: 0 0 26px; }
+.login-card .field label { font: 500 11.5px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--sub); }
+.ifield input { background: transparent; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 10px; font-size: 15px; padding: 12px 44px 12px 42px !important; }
+.ifield input::placeholder { color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.ifield input:focus { background: transparent; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); }
+.ifield:focus-within > svg { color: var(--ink); }
+.ifield > svg { width: 17px; height: 17px; }
+.lc-row { margin: 0 0 20px; }
+.lc-row .chk { font-size: 13.5px; }
+.lc-row .chk input { accent-color: var(--ink); }
+.linkbtn { color: var(--ink); font: 500 13.5px "Prompt"; border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: 0; padding: 0 0 1px; }
+.linkbtn:hover { text-decoration: none; border-bottom-color: var(--ink); }
+.lc-btn { background: var(--ink) !important; color: var(--card) !important; border-radius: 10px !important; padding: 13px !important; font: 500 15.5px "Prompt" !important;
+  letter-spacing: .01em; box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ink) 70%, transparent); }
+.lc-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--brand) 60%, transparent) !important; }
+.lc-btn::after { background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent) !important; }
+.lc-note { background: transparent; border: 0; border-left: 2px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 0; padding: 2px 0 2px 12px; margin-top: 22px; color: var(--muted); font-size: 13px; }
+.lc-note svg { display: none; }
+.lc-foot { margin-top: 22px; padding-top: 16px; border-top: 1px dashed color-mix(in srgb, var(--ink) 12%, transparent); gap: 10px;
+  font: 500 10.5px "JetBrains Mono", ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.lc-foot i { width: 3px; height: 3px; border-radius: 50%; background: currentColor; opacity: .5; }
+.lc-mark { animation: none; }
+
+/* =================================================================== login v4 (hero + glass card) */
+#login { position: relative; min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr); overflow: hidden;
+  background: #052117; color: #fff; isolation: isolate; font-family: "Sarabun", system-ui, sans-serif; }
+.lg-bg { position: absolute; inset: -3%; z-index: -3; background: none; filter: saturate(.55) brightness(.85);
+  animation: kenburns 40s ease-in-out infinite alternate; }
+.lg-bg::after { content: ""; position: absolute; inset: 0; background: #0f6a44; mix-blend-mode: color; opacity: .75; }
+#login::before { content: ""; position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(90deg, rgba(3, 26, 17, .97) 0%, rgba(5, 36, 24, .9) 34%, rgba(6, 44, 29, .5) 62%, rgba(4, 30, 20, .78) 100%),
+              linear-gradient(0deg, rgba(3, 22, 14, .95) 0%, transparent 42%), radial-gradient(ellipse at 75% 45%, rgba(70, 220, 150, .22), transparent 55%); }
+@keyframes kenburns { from { transform: scale(1.06) translate(0, 0); } to { transform: scale(1) translate(-1.5%, -1%); } }
+.lg-deco { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.lg-deco .sh { position: absolute; display: block; }
+.lg-deco .s1 { top: -40px; left: -40px; width: 300px; height: 300px; background: linear-gradient(135deg, #8ff0b4, #2aa86b); clip-path: polygon(0 0, 62% 0, 0 62%); opacity: .9; animation: slidein .9s ease both; }
+.lg-deco .s2 { top: -40px; left: 150px; width: 260px; height: 260px; background: linear-gradient(135deg, rgba(143, 240, 180, .5), rgba(42, 168, 107, .15)); clip-path: polygon(30% 0, 40% 0, 0 40%, 0 30%); animation: slidein .9s .1s ease both; }
+.lg-deco .s3 { bottom: -40px; right: -40px; width: 320px; height: 320px; background: linear-gradient(315deg, #8ff0b4, #2aa86b); clip-path: polygon(100% 38%, 100% 100%, 38% 100%); opacity: .9; animation: slidein2 .9s .2s ease both; }
+.lg-deco .s4 { bottom: -40px; right: 200px; width: 300px; height: 300px; background: linear-gradient(315deg, rgba(143, 240, 180, .45), rgba(42, 168, 107, .1)); clip-path: polygon(100% 62%, 100% 70%, 70% 100%, 62% 100%); animation: slidein2 .9s .3s ease both; }
+@keyframes slidein { from { transform: translate(-60px, -60px); opacity: 0; } }
+@keyframes slidein2 { from { transform: translate(60px, 60px); opacity: 0; } }
+.lg-deco .cl { position: absolute; height: 1px; background: linear-gradient(90deg, transparent, rgba(143, 240, 180, .55)); transform-origin: left center; }
+.lg-deco .cl::after { content: ""; position: absolute; right: -4px; top: -4px; width: 9px; height: 9px; border-radius: 50%; background: #8ff0b4; box-shadow: 0 0 12px #8ff0b4; animation: blink 2.6s ease-in-out infinite; }
+.lg-deco .c1 { top: 15%; left: 41%; width: 210px; transform: rotate(-38deg); }
+.lg-deco .c2 { top: 52%; left: 0; width: 90px; }
+.lg-deco .c3 { bottom: 22%; left: 56%; width: 160px; transform: rotate(-30deg); opacity: .6; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+#login .leaves { z-index: 0 !important; }
+#login .leaves svg { fill: rgba(150, 240, 190, .5); }
+.lg-top { position: absolute; top: 36px; right: 56px; z-index: 2; display: flex; align-items: center; gap: 16px; font: 500 15px "Prompt"; color: rgba(255, 255, 255, .85); }
+.lg-top i { width: 1px; height: 26px; background: rgba(255, 255, 255, .45); }
+.lg-top svg { width: 24px; height: 24px; color: #8ff0b4; }
+.lg-hero { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 64px 4vw 40px 9vw; min-height: 100vh; }
+.lg-brand { display: flex; align-items: center; gap: 16px; animation: rise .7s ease both; }
+.lg-brand > svg { width: 86px; height: 86px; filter: drop-shadow(0 0 18px rgba(80, 230, 150, .35)); }
+.lg-brand b { display: block; font: 600 32px/1.1 "Prompt"; color: #fff; }
+.lg-brand span { display: flex; align-items: center; gap: 14px; font: 600 26px/1.2 "Prompt"; color: #6fe3a3; }
+.lg-brand span::after { content: ""; width: 150px; height: 1px; background: rgba(111, 227, 163, .6); }
+.lg-copy { margin: auto 0; padding: 48px 0 24px; }
+.lg-kicker { font: 500 19px "Prompt"; letter-spacing: .5em; color: rgba(255, 255, 255, .78); margin: 0 0 14px; animation: rise .7s .1s ease both; }
+.lg-copy h1 { font: 700 clamp(44px, 4.7vw, 82px)/1.04 "Prompt"; letter-spacing: -.01em; margin: 0; color: #fff; text-shadow: 0 6px 30px rgba(0, 0, 0, .35); animation: rise .8s .18s ease both; }
+.lg-copy h1 em { font-style: italic; background: linear-gradient(90deg, #a5f7c6, #43d18f); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .08em; }
+.lg-bar { display: block; width: 112px; height: 6px; border-radius: 3px; background: #43d18f; margin: 28px 0 22px; box-shadow: 0 0 16px rgba(67, 209, 143, .6); animation: grow .8s .35s ease both; transform-origin: left; }
+.lg-sub { font-size: clamp(17px, 1.3vw, 22px); color: rgba(255, 255, 255, .88); margin: 0; animation: rise .7s .32s ease both; }
+.lg-feat { list-style: none; padding: 0; margin: 56px 0 0; display: flex; gap: clamp(28px, 4vw, 64px); flex-wrap: wrap; }
+.lg-feat li { display: grid; justify-items: center; gap: 12px; font: 500 16px "Prompt"; color: rgba(255, 255, 255, .92); animation: rise .6s ease both; }
+.lg-feat li:nth-child(1) { animation-delay: .45s; } .lg-feat li:nth-child(2) { animation-delay: .55s; } .lg-feat li:nth-child(3) { animation-delay: .65s; }
+.lg-feat span { width: 62px; height: 62px; border-radius: 14px; display: grid; place-items: center; border: 1px solid rgba(255, 255, 255, .38); background: rgba(255, 255, 255, .06);
+  backdrop-filter: blur(4px); transition: transform .25s, background .25s; }
+.lg-feat li:hover span { transform: translateY(-4px); background: rgba(143, 240, 180, .16); }
+.lg-feat svg { width: 30px; height: 30px; color: #fff; }
+.lg-foot { display: flex; align-items: center; gap: 14px; font: 500 16px "Prompt"; color: rgba(255, 255, 255, .78); }
+.lg-foot b { color: rgba(255, 255, 255, .5); font-weight: 400; }
+.slashes { display: inline-flex; gap: 5px; margin-right: 8px; }
+.slashes i { width: 11px; height: 20px; background: #43d18f; transform: skewX(-28deg); }
+.slashes i:nth-child(2) { opacity: .85; } .slashes i:nth-child(3) { opacity: .65; } .slashes i:nth-child(4) { opacity: .45; }
+.lg-side { position: relative; z-index: 1; display: grid; place-items: center; padding: 96px 7vw 56px 1vw; }
+.lg-card { position: relative; width: min(100%, 560px); padding: 46px 48px 36px; border-radius: 32px; color: #10261b;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .95), rgba(232, 243, 237, .9)); border: 1px solid rgba(255, 255, 255, .75);
+  box-shadow: 0 0 0 1px rgba(120, 230, 170, .3), 0 0 70px rgba(70, 220, 150, .28), 0 40px 90px -30px rgba(0, 0, 0, .65);
+  backdrop-filter: blur(16px); animation: cardin .8s .15s cubic-bezier(.2, .8, .2, 1) both; }
+.lg-card::before { content: ""; position: absolute; top: 0; right: 0; width: 140px; height: 140px; border-radius: 0 32px 0 0; pointer-events: none;
+  background: repeating-linear-gradient(135deg, transparent 0 16px, rgba(255, 255, 255, .85) 16px 24px, transparent 24px 34px);
+  -webkit-mask: linear-gradient(225deg, #000 0 30%, transparent 58%); mask: linear-gradient(225deg, #000 0 30%, transparent 58%); opacity: .9; }
+.lg-form { position: relative; }
+.lg-icon { width: 112px; height: 112px; margin: 0 auto 24px; border-radius: 28px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(145deg, #1f8a58, #0a3f29); box-shadow: 0 20px 34px -14px rgba(10, 63, 41, .75), inset 0 1px 0 rgba(255, 255, 255, .25);
+  animation: floaty 5s ease-in-out infinite; }
+.lg-icon svg { width: 56px; height: 56px; }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.lg-form h2 { text-align: center; font: 700 clamp(28px, 2.4vw, 38px)/1.2 "Prompt"; color: #0f2a1d; margin: 0; }
+.lg-uline { display: block; width: 58px; height: 5px; border-radius: 3px; background: #2fb877; margin: 12px auto 14px; }
+.lg-lead { text-align: center; font-size: 17px; color: #2c4a3a; margin: 0 0 28px; }
+.lg-lbl { display: flex; align-items: center; gap: 10px; font: 600 16.5px "Prompt"; color: #10261b; margin: 0 0 10px; }
+.lg-lbl svg { width: 21px; height: 21px; }
+.lg-in { position: relative; display: flex; align-items: center; margin-bottom: 22px; }
+.lg-in > svg { position: absolute; left: 22px; width: 21px; height: 21px; color: #4d6b5b; pointer-events: none; transition: color .2s; }
+.lg-form .lg-in input { width: 100%; height: 58px; padding: 0 58px 0 60px; border-radius: 999px; border: 1px solid #d3e2d9; background: rgba(255, 255, 255, .8);
+  font: 400 17px "Sarabun"; color: #10261b; transition: border-color .2s, box-shadow .2s, background .2s; }
+.lg-form .lg-in input::placeholder { color: #7e9789; }
+.lg-form .lg-in input:focus { outline: 0; background: #fff; border-color: #2fa86b; box-shadow: 0 0 0 4px rgba(47, 168, 107, .18); }
+.lg-in:focus-within > svg { color: #1f8a58; }
+.lg-in .eye { position: absolute; right: 14px; background: transparent; border: 0; padding: 8px; border-radius: 50%; color: #4d6b5b; display: grid; place-items: center; }
+.lg-in .eye svg { width: 22px; height: 22px; }
+.lg-in .eye:hover, .lg-in .eye.on { color: #1f8a58; background: rgba(47, 168, 107, .1); }
+.lg-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -4px 0 26px; flex-wrap: wrap; }
+.lg-chk { display: flex; align-items: center; gap: 10px; font: 400 16px "Sarabun"; color: #10261b; cursor: pointer; }
+.lg-chk input { width: 22px; height: 22px; accent-color: #1f6f48; margin: 0; }
+.lg-link { background: transparent; border: 0; padding: 2px; font: 600 16px "Prompt"; color: #1f8f57; }
+.lg-link:hover { color: #0f5a37; text-decoration: underline; filter: none; }
+.lg-btn { position: relative; overflow: hidden; width: 100%; height: 62px; border: 0; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 12px;
+  font: 600 19px "Prompt"; color: #fff; background: linear-gradient(90deg, #0b4d31, #1b8352 55%, #45d08d); box-shadow: 0 16px 32px -12px rgba(27, 131, 82, .75);
+  transition: transform .15s, box-shadow .2s, filter .2s; }
+.lg-btn:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 20px 36px -12px rgba(27, 131, 82, .85); }
+.lg-btn svg { width: 22px; height: 22px; transition: transform .2s; }
+.lg-btn:hover svg { transform: translateX(5px); }
+.lg-btn::after { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .3), transparent);
+  transform: skewX(-20deg); animation: shine 4s 1.5s ease-in-out infinite; }
+.lg-or { display: flex; align-items: center; gap: 14px; margin: 20px 0 16px; color: #6b8577; font-size: 14.5px; }
+.lg-or::before, .lg-or::after { content: ""; flex: 1; height: 1px; background: #d3e2d9; }
+.lg-info { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 18px; border-radius: 999px; border: 1px solid #d3e2d9;
+  font-size: 15px; color: #2c4a3a; background: rgba(255, 255, 255, .55); text-align: center; }
+.lg-info svg { width: 19px; height: 19px; flex: none; }
+.lg-ghost { width: 100%; height: 52px; border-radius: 999px; border: 1px solid #d3e2d9; background: rgba(255, 255, 255, .55); font: 600 16px "Prompt"; color: #1f6f48; }
+.lg-ghost:hover { background: #fff; filter: none; }
+.lg-help { font-size: 13px; color: #5d7568; margin: 14px 0 0; }
+.lg-help code { background: #eef4f0; border-color: #d3e2d9; color: #10261b; }
+.lg-form .field { margin: 0; }
+.lg-form .err { border-radius: 14px; }
+@media (max-width: 1150px) {
+  #login { grid-template-columns: 1fr; }
+  .lg-hero { min-height: auto; padding: 96px 7vw 10px; }
+  .lg-copy { padding: 36px 0 8px; }
+  .lg-feat { margin-top: 32px; }
+  .lg-foot { display: none; }
+  .lg-side { padding: 24px 6vw 64px; }
+}
+@media (max-width: 600px) {
+  .lg-top { display: none; }
+  .lg-hero { padding: 40px 22px 0; }
+  .lg-brand > svg { width: 60px; height: 60px; }
+  .lg-brand b { font-size: 24px; } .lg-brand span { font-size: 20px; } .lg-brand span::after { width: 70px; }
+  .lg-kicker, .lg-sub, .lg-feat { display: none; }
+  .lg-copy { padding: 22px 0 0; } .lg-copy h1 { font-size: 36px; } .lg-bar { margin: 16px 0 0; height: 5px; width: 80px; }
+  .lg-side { padding: 22px 14px 48px; }
+  .lg-card { padding: 34px 22px 26px; border-radius: 26px; }
+  .lg-icon { width: 84px; height: 84px; border-radius: 22px; } .lg-icon svg { width: 42px; height: 42px; }
+  .lg-deco .s1, .lg-deco .s3 { width: 170px; height: 170px; } .lg-deco .s2, .lg-deco .s4, .lg-deco .cl { display: none; }
+}
+
+/* =================================================================== login v5: two halves, no photo */
+#login { background: #eef4f0; }
+#login::before { display: none; }
+.lg-hero { background: radial-gradient(ellipse at 15% 10%, rgba(67, 209, 143, .18), transparent 55%),
+  radial-gradient(ellipse at 90% 90%, rgba(20, 120, 80, .35), transparent 60%), linear-gradient(160deg, #0b3b28 0%, #072a1c 55%, #051f15 100%); }
+.lg-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+  background: linear-gradient(rgba(143, 240, 180, .05) 1px, transparent 1px) 0 0 / 48px 48px, linear-gradient(90deg, rgba(143, 240, 180, .05) 1px, transparent 1px) 0 0 / 48px 48px; }
+.lg-hero > * { position: relative; z-index: 1; }
+.lg-side { background: radial-gradient(circle at 80% 15%, rgba(67, 209, 143, .16), transparent 45%), radial-gradient(circle at 20% 90%, rgba(120, 200, 230, .14), transparent 45%),
+  radial-gradient(circle, rgba(16, 38, 27, .08) 1px, transparent 1.5px) 0 0 / 22px 22px, #eef4f0; }
+.lg-deco .s3 { background: linear-gradient(315deg, #8ff0b4, #43d18f); opacity: .75; }
+.lg-deco .s4 { background: linear-gradient(315deg, rgba(67, 209, 143, .45), rgba(67, 209, 143, .1)); }
+.lg-deco .c3 { display: none; }
+.lg-deco .c1 { left: 30%; }
+.lg-deco { z-index: 2; }
+#login .leaves { right: 45%; z-index: 1 !important; }
+.lg-top { color: #2c4a3a; }
+.lg-top i { background: rgba(16, 38, 27, .25); }
+.lg-top svg { color: #1f8a58; }
+.lg-card { background: #fff; border: 1px solid #dce8e1; backdrop-filter: none;
+  box-shadow: 0 30px 70px -28px rgba(10, 60, 35, .35), 0 2px 8px rgba(10, 60, 35, .05); }
+.lg-card::before { background: repeating-linear-gradient(135deg, transparent 0 16px, rgba(67, 209, 143, .12) 16px 24px, transparent 24px 34px); }
+.lg-form .lg-in input { background: #f6faf7; }
+.lg-info, .lg-ghost { background: #f6faf7; }
+@media (max-width: 1150px) {
+  #login .leaves { right: 0; bottom: auto; height: 60%; }
+  .lg-hero { padding-bottom: 40px; }
+}
+
+/* =================================================================== login: fit one 16:9 screen */
+@media (min-width: 1151px) {
+  #login { height: 100vh; min-height: 0; }
+  .lg-hero { min-height: 0; height: 100vh; padding: calc(56px * var(--lgz, 1)) 4vw calc(36px * var(--lgz, 1)) 8vw; }
+  .lg-side { padding: calc(80px * var(--lgz, 1)) 6vw calc(40px * var(--lgz, 1)) 1vw; }
+  .lg-brand, .lg-copy, .lg-foot, .lg-top, .lg-card { zoom: var(--lgz, 1); }
+}
+
+/* editable profile name */
+button.prof { width: 100%; border: 0; background: transparent; text-align: left; cursor: pointer; font: inherit; color: inherit; position: relative; border-radius: 0; box-shadow: none; transition: background .15s; }
+button.prof:hover { background: rgba(255,255,255,.05); transform: none; }
+.prof-pen { margin-left: auto; color: var(--side-mute); opacity: 0; transition: opacity .15s; display: grid; place-items: center; }
+.prof-pen svg { width: 15px; height: 15px; }
+button.prof:hover .prof-pen, button.prof:focus-visible .prof-pen { opacity: 1; }
+button.uchip { border: 0; background: transparent; font: 500 14px "Prompt"; color: var(--ink); cursor: pointer; box-shadow: none; padding: 4px 10px 4px 4px; }
+button.uchip:hover { transform: none; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+</style>
+</head>
+<body>
+
+<!-- ======================================================= LOGIN -->
+<section id="login" hidden>
+  <div class="lg-deco" aria-hidden="true"><i class="sh s1"></i><i class="sh s2"></i><i class="sh s3"></i><i class="sh s4"></i>
+    <i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i></div>
+  <div class="leaves" id="leaves" aria-hidden="true"></div>
+  <header class="lg-top"><span>Surat Thani Vocational College</span><i></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1"/></svg></header>
+  <div class="lg-hero">
+    <div class="lg-brand"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9af5c0"/><stop offset="1" stop-color="#2fbf78"/></linearGradient></defs><path d="M29 54A19 19 0 0 1 25.8 16.4C41 13.5 45 12.2 50.5 5.5c2.7 5.4 5.4 11.3 5.4 21.6C55.9 42 43 54 29 54Z" stroke="url(#lgg)" stroke-width="4.5" stroke-linejoin="round"/><path d="M8 58c0-8 5-14.5 14-16.5M30 40c4-6 10-11 17-14" stroke="url(#lgg)" stroke-width="4.5" stroke-linecap="round"/><circle cx="52" cy="9" r="2.6" fill="#9af5c0"/><circle cx="12" cy="49" r="2.6" fill="#9af5c0"/></svg><div><b>Green Campus</b><span>SVC</span></div></div>
+    <div class="lg-copy">
+      <p class="lg-kicker">Green Campus SVC</p>
+      <h1>Smart Campus<br>Better <em>Tomorrow</em></h1>
+      <span class="lg-bar"></span>
+      <p class="lg-sub">ร่วมสร้างวิทยาลัยสีเขียว เพื่ออนาคตที่ยั่งยืนไปด้วยกัน</p>
+      <ul class="lg-feat"><li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1"/></svg></span>รักษ์สิ่งแวดล้อม</li><li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>เรียนรู้อย่างยั่งยืน</li><li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span>ร่วมพัฒนาสังคม</li></ul>
+    </div>
+    <footer class="lg-foot"><span class="slashes"><i></i><i></i><i></i><i></i></span>Green Campus SVC<b>•</b>Sustainable Future</footer>
+  </div>
+  <div class="lg-side">
+    <div class="lg-card">
+      <form id="loginForm" class="lg-form" autocomplete="on">
+        <div class="lg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1"/></svg></div>
+        <h2>ยินดีต้อนรับกลับ</h2><span class="lg-uline"></span>
+        <p class="lg-lead">เข้าสู่ระบบเพื่อใช้งาน Green Campus SVC</p>
+        <div id="loginErr" class="err" hidden></div>
+        <label class="lg-lbl" for="em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>อีเมล</label>
+        <div class="lg-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="em" type="email" required autocomplete="username" placeholder="teacher@svc.ac.th"></div>
+        <label class="lg-lbl" for="pw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>รหัสผ่าน</label>
+        <div class="lg-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="pw" type="password" required autocomplete="current-password" placeholder="กรอกรหัสผ่าน">
+          <button type="button" class="eye" id="pwEye" aria-label="แสดงรหัสผ่าน" title="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+        <div class="lg-row"><label class="lg-chk"><input type="checkbox" id="remember" checked>จดจำการเข้าสู่ระบบ</label>
+          <button type="button" class="lg-link" id="toForgot">ลืมรหัสผ่าน?</button></div>
+        <button class="lg-btn" id="loginBtn" type="submit"><span>เข้าสู่ระบบ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="lg-or"><span>หรือ</span></div>
+        <div class="lg-info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><span>ใช้บัญชีเดียวกับในเกม — เฉพาะบัญชีที่มีสิทธิ์ครู</span></div>
+      </form>
+      <form class="lg-form" id="forgotForm" hidden autocomplete="off">
+        <div class="lg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <h2>ตั้งรหัสผ่านใหม่</h2><span class="lg-uline"></span>
+        <p class="lg-lead" id="fgLead">ใส่อีเมลของบัญชี ระบบจะส่งอีเมลตั้งรหัสผ่านใหม่ไปให้</p>
+        <div id="fgErr" class="err" hidden></div>
+        <div id="fgOk" class="verdict ok" hidden style="margin-bottom:16px"></div>
+        <div class="field" id="fgEmailRow"><label class="lg-lbl" for="fgEm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>อีเมล</label><div class="lg-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><input id="fgEm" type="email" placeholder="teacher@svc.ac.th"></div></div>
+        <div id="fgStep2" hidden>
+          <div class="field" id="fgCodeRow"><label class="lg-lbl" for="fgCode">รหัสยืนยันจากอีเมล (ตัวเลข 6 หลัก)</label><div class="lg-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg><input id="fgCode" inputmode="numeric" maxlength="10" placeholder="123456" autocomplete="one-time-code"></div></div>
+          <div class="field"><label class="lg-lbl" for="fgPw">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><div class="lg-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="fgPw" type="password" autocomplete="new-password"></div></div>
+          <div class="field"><label class="lg-lbl" for="fgPw2">ยืนยันรหัสผ่านใหม่</label><div class="lg-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="fgPw2" type="password" autocomplete="new-password"></div></div>
+        </div>
+        <button class="lg-btn" id="fgBtn" type="submit">ส่งอีเมลตั้งรหัสผ่าน</button>
+        <p class="lg-help" id="fgHelp" hidden>ไม่เห็นรหัส 6 หลักในอีเมล? ผู้ดูแลต้องเพิ่ม <code>{{ .Token }}</code> ในอีเมลแม่แบบ
+          (Supabase → Authentication → Email Templates → Reset Password) • ดูในโฟลเดอร์สแปมด้วย</p>
+        <div class="lg-or"><span>หรือ</span></div>
+        <button type="button" class="lg-ghost" id="toLogin">กลับไปหน้าเข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= APP -->
+<div id="app" class="app" hidden>
+  <aside class="side">
+    <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M2 21c0-3 1.9-5.4 5.2-6.1"/></svg></span>
+      <div>Green Campus<small>ระบบหลังบ้านครู</small></div></div>
+    <button type="button" class="prof" id="editMe" title="แก้ไขชื่อที่แสดง"><span class="pava" id="pava">ค</span><div><span>ยินดีต้อนรับ,</span><b id="pname"></b></div><i class="prof-pen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i></button>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <button type="button" data-go="staff" title="สิทธิ์ครู" aria-label="สิทธิ์ครู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      <button type="button" id="fsBtn" title="เต็มจอ" aria-label="เต็มจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+      <button type="button" id="themeBtn" title="สลับโหมดสว่าง/มืด" aria-label="สลับโหมดสว่างหรือมืด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button type="button" id="logout2" title="ออกจากระบบ" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></svg></button>
+    </div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <button type="button" class="iconbtn" id="menuBtn" aria-label="ย่อหรือขยายเมนู"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <h1 id="pageTitle"></h1>
+      <span class="sp"></span>
+      <span class="upd" id="upd"></span>
+      <button class="sm" id="refresh">รีเฟรช</button>
+      <button type="button" class="iconbtn" data-go="reviews" title="งานที่รอดำเนินการ" aria-label="งานที่รอดำเนินการ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="bell-n" id="bellN" hidden></span></button>
+      <button type="button" class="uchip" id="editMe2" title="แก้ไขชื่อที่แสดง"><span class="pava sm" id="uava">ค</span><span id="uname"></span></button>
+      <button class="sm ghost" id="logout">ออกจากระบบ</button>
+    </header>
+    <div class="content"><div id="page"></div></div>
+  </main>
+</div>
+
+<div id="layer"></div>
+<div id="tip" hidden></div>
+<div id="toast"></div>
+
+<script>
+// =====================================================================
+// Connection — the same Supabase project as the game (scripts/online/supabase_keys.gd).
+// ONLY the public publishable/anon key belongs here. Never the secret / service_role key.
+// =====================================================================
+const SUPABASE_URL = "https://mplefdygshelbioaiwpu.supabase.co";
+const SUPABASE_KEY = "sb_publishable_WWIfZiwRMMCuv4osRIqpgg_YZGx2kaD";
+
+const remembered = () => { try { return localStorage.getItem("gc-remember") !== "0"; } catch (e) { return true; } };
+const authStore = {
+  getItem: k => { try { return localStorage.getItem(k) ?? sessionStorage.getItem(k); } catch (e) { return null; } },
+  setItem: (k, v) => { try { (remembered() ? localStorage : sessionStorage).setItem(k, v); (remembered() ? sessionStorage : localStorage).removeItem(k); } catch (e) { } },
+  removeItem: k => { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) { } } };
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, storageKey: "gc-admin-auth", storage: authStore } });
+
+// ---------------------------------------------------------------- game data (names shown to teachers)
+const MISSIONS = [["trash_sorting", "เกมแยกขยะ"], ["trash_hunter", "เกมล่าขยะ"], ["energy_saver", "เกมประหยัดพลังงาน"],
+  ["eco_puzzle", "ปริศนารักษ์โลก"], ["green_gardener", "นักปลูกต้นไม้"], ["eco_quiz", "ตอบคำถามรักษ์โลก"], ["green_challenge", "ภารกิจท้าทายสีเขียว"]];
+const LESSONS = [["lesson_sorting", "การคัดแยกขยะ"], ["lesson_energy", "การประหยัดพลังงาน"], ["lesson_resources", "การอนุรักษ์ทรัพยากรธรรมชาติ"],
+  ["lesson_water", "การอนุรักษ์น้ำ"], ["lesson_plastic", "การลดขยะพลาสติก"]];
+const BUILTIN_ACTS = {   // fallback names until supabase/admin.sql is installed
+  act_clean: ["Big Cleaning Day เก็บขยะรอบวิทยาลัย", "เก็บขยะ", 50], act_bank: ["ธนาคารขยะรีไซเคิล SVC", "คัดแยกขยะ", 40],
+  act_market: ["Green Week ตลาดนัดของมือสอง", "จิตอาสา", 60], act_tree: ["ปลูกต้นไม้ วันพ่อแห่งชาติ", "ปลูกต้นไม้", 80],
+  act_earth: ["ปิดไฟ 1 ชั่วโมง SVC Earth Hour", "ประหยัดพลังงาน", 30], act_tap: ["สำรวจก๊อกน้ำรั่วในวิทยาลัย", "ประหยัดน้ำ", 40],
+  act_river: ["จิตอาสาเก็บขยะริมแม่น้ำตาปี", "จิตอาสา", 100], act_mangrove: ["ปลูกป่าชายเลน อ่าวบ้านดอน", "ปลูกต้นไม้", 120] };
+const CLASSES = ["ปวช.1/1 การบัญชี", "ปวช.1/2 การตลาด", "ปวช.2/1 คอมพิวเตอร์ธุรกิจ", "ปวช.2/3 การท่องเที่ยว", "ปวช.3/1 การโรงแรม",
+  "ปวส.1/1 เทคโนโลยีธุรกิจดิจิทัล", "ปวส.1/2 การจัดการโลจิสติกส์", "ปวส.2/1 การบัญชี"];
+const TEAMS = ["ทีมใบไม้", "ทีมสายน้ำ", "ทีมพลังงาน", "ทีมผืนดิน"];
+const DIFF = { easy: "ง่าย", normal: "ปานกลาง", hard: "ยาก" };
+const STATUS = {
+  registered: { t: "ลงทะเบียนแล้ว", c: "var(--neutral)" }, submitted: { t: "รอตรวจ", c: "var(--warn)" },
+  approved: { t: "อนุมัติแล้ว", c: "var(--good)" }, rejected: { t: "ไม่อนุมัติ", c: "var(--crit)" } };
+const REJECT_REASONS = ["รูปไม่ชัด มองไม่เห็นกิจกรรม", "รูปไม่ตรงกับกิจกรรมที่ลงทะเบียน", "ไม่พบผู้เข้าร่วมในภาพ", "รูปซ้ำกับที่เคยส่งแล้ว", "ส่งหลักฐานไม่ครบ"];
+const missionName = id => (MISSIONS.find(m => m[0] === id) || [id, id])[1];
+const actInfo = id => { const a = S.actMap[id]; return a ? [a.name, a.cat, a.gp] : (BUILTIN_ACTS[id] || [id, "กิจกรรม", 0]); };
+const allActs = () => S.acts.length ? S.acts : Object.entries(BUILTIN_ACTS).map(([id, a]) => ({ id, name: a[0], cat: a[1], gp: a[2], seats: 0, active: true }));
+
+const ICONS = {
+  overview: '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
+  reviews: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
+  students: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  classes: '<path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/>',
+  certs: '<circle cx="12" cy="8" r="6"/><path d="M15.5 13 17 22l-5-3-5 3 1.5-9"/>',
+  staff: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  acts: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+  redeem: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v2M7 15v2h2"/>',
+  rewards: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
+  points: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M12 10v6M9 13h6"/>' };
+const PAGES = [["overview", "ภาพรวม"], ["reviews", "ตรวจหลักฐาน"], ["acts", "กิจกรรม & สถานที่"], ["redeem", "ตรวจ QR แลกรางวัล"],
+  ["rewards", "ของรางวัล & สต็อก"], ["points", "เพิ่ม/ลดคะแนน"], ["students", "นักเรียน"], ["classes", "ห้องเรียน"], ["certs", "เกียรติบัตร"], ["staff", "สิทธิ์ครู"]];
+const ACT_CATS = ["เก็บขยะ", "คัดแยกขยะ", "ปลูกต้นไม้", "ประหยัดพลังงาน", "ประหยัดน้ำ", "จิตอาสา"];
+const SEEDS = [["", "ไม่มี (Green Coin + EXP)"], ["seed_ratchaphruek", "เมล็ดพิเศษ ราชพฤกษ์"], ["seed_yangna", "เมล็ดพิเศษ ยางนา"], ["seed_mangrove", "เมล็ดพิเศษ โกงกาง"]];
+const RD_STATUS = { pending: { t: "รอรับของ", c: "var(--warn)" }, collected: { t: "ส่งมอบแล้ว", c: "var(--good)" }, cancelled: { t: "ยกเลิก", c: "var(--neutral)" } };
+const ADJ_REASONS = ["ช่วยงานกิจกรรมพิเศษของวิทยาลัย", "เป็นตัวแทนห้องรณรงค์สิ่งแวดล้อม", "แก้ไขคะแนนที่บันทึกผิด", "ทำผิดกติกาการส่งหลักฐาน"];
+const CAMPUS = [9.1405, 99.3260];   // map start point (Surat Thani)
+
+// ---------------------------------------------------------------- state
+const S = { me: null, profiles: [], byId: {}, users: {}, usersOk: true, mg: [], lp: [], certs: [], subs: [], stat: {},
+  acts: [], actMap: {}, rewards: [], redeems: [], adjs: [], featOk: true,
+  page: "overview", loadedAt: 0, loading: false, img: {},
+  rf: { tab: "submitted", cls: "", q: "" }, sf: { q: "", cls: "", sort: "score" }, cf: { q: "", kind: "" },
+  af: { q: "", show: "active" }, xf: { tab: "pending", q: "" }, pf: { q: "" } };
+
+// ---------------------------------------------------------------- helpers
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const TH_M = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+function thDate(v) { if (!v) return "–"; const d = new Date(v); if (isNaN(d)) return esc(v); return `${d.getDate()} ${TH_M[d.getMonth()]} ${d.getFullYear() + 543}`; }
+function thDT(v) { if (!v) return "–"; const d = new Date(v); return thDate(v) + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + " น."; }
+function ago(v) {
+  if (!v) return "ยังไม่เคยใช้งาน";
+  const m = Math.max(0, (Date.now() - new Date(v)) / 60000);
+  if (m < 2) return "เมื่อสักครู่"; if (m < 60) return Math.floor(m) + " นาทีที่แล้ว";
+  if (m < 1440) return Math.floor(m / 60) + " ชั่วโมงที่แล้ว"; if (m < 43200) return Math.floor(m / 1440) + " วันที่แล้ว";
+  return thDate(v);
+}
+const num = n => Number(n || 0).toLocaleString("th-TH");
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const students = () => S.profiles.filter(p => p.role !== "staff");
+const emailOf = id => (S.users[id] || {}).email || "";
+const stat = id => S.stat[id] || { lessons: 0, cleared: 0, plays: 0, certs: 0, approved: 0, submitted: 0 };
+function thErr(e) {
+  const m = String(e && (e.message || e.error_description || e) || "");
+  if (/invalid login/i.test(m)) return "อีเมลหรือรหัสผ่านไม่ถูกต้อง";
+  if (/email not confirmed/i.test(m)) return "บัญชีนี้ยังไม่ได้ยืนยันอีเมล";
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต";
+  if (/jwt|expired/i.test(m)) return "หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่";
+  if (/rate limit|too many/i.test(m)) return "ลองบ่อยเกินไป กรุณารอสักครู่";
+  return m || "เกิดข้อผิดพลาด";
+}
+function toast(msg, kind = "") {
+  const t = document.createElement("div"); t.className = "tst " + kind; t.textContent = msg;
+  $("#toast").appendChild(t); setTimeout(() => t.remove(), kind === "err" ? 6000 : 3200);
+}
+function statusChip(s) { const x = STATUS[s] || { t: s, c: "var(--neutral)" }; return `<span class="st"><i style="background:${x.c}"></i>${esc(x.t)}</span>`; }
+function stars(n) { n = Number(n || 0); return `<span class="stars" aria-label="${n} ดาว">${"★".repeat(n)}<span class="off">${"★".repeat(3 - n)}</span></span>`; }
+function classList() {
+  const set = new Set(CLASSES); students().forEach(p => p.class_name && set.add(p.class_name));
+  return [...set];
+}
+function classOptions(sel, all = "ทุกห้อง") { return `<option value="">${all}</option>` + classList().map(c => `<option ${c === sel ? "selected" : ""}>${esc(c)}</option>`).join(""); }
+function csv(name, header, rows) {
+  const q = v => { const s = String(v ?? ""); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const text = "﻿" + [header, ...rows].map(r => r.map(q).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  a.download = name + "_" + new Date().toISOString().slice(0, 10) + ".csv"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ---------------------------------------------------------------- auth
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (location.hash.includes("type=recovery")) { showLogin(); showForgot(true, true); return; }   // opened from the reset e-mail link
+  if (data.session) await enter(data.session.user); else showLogin();
+}
+function showLogin(msg) {
+  $("#app").hidden = true; $("#login").hidden = false;
+  const e = $("#loginErr"); e.hidden = !msg; e.textContent = msg || "";
+}
+function showMe() {
+  const nm = S.me.name || S.me.email;
+  const ini = String(nm || "?").trim().slice(0, 1).toUpperCase();
+  $("#pava").textContent = ini; $("#uava").textContent = ini;
+  $("#pname").textContent = nm; $("#uname").textContent = nm;
+}
+function editMe() {
+  openModal(`<h2>แก้ไขชื่อที่แสดง</h2>
+    <div class="field"><label for="me_name">ชื่อ-นามสกุล</label><input id="me_name" maxlength="40" value="${esc(S.me.name || "")}" placeholder="เช่น ครูสมชาย ใจดี"></div>
+    <p class="rv-m" style="margin:6px 0 0">ชื่อนี้แสดงในระบบหลังบ้าน เช่น "อนุมัติโดย" และในรายชื่อสิทธิ์ครู</p>
+    <div class="row-end"><button data-close>ยกเลิก</button><button class="primary" id="meSave">บันทึก</button></div>`);
+  const inp = $("#me_name"); inp.focus(); inp.select();
+  inp.onkeydown = e => { if (e.key === "Enter") $("#meSave").click(); };
+  $("#meSave").onclick = async () => {
+    const name = inp.value.trim().replace(/\s+/g, " ");
+    if (name.length < 2) { toast("กรุณาใส่ชื่ออย่างน้อย 2 ตัวอักษร", "err"); return; }
+    $("#meSave").disabled = true;
+    const { error } = await sb.from("profiles").update({ display_name: name }).eq("id", S.me.id);
+    if (error) { $("#meSave").disabled = false; toast("บันทึกชื่อไม่สำเร็จ: " + thErr(error), "err"); return; }
+    S.me.name = name;
+    if (S.byId && S.byId[S.me.id]) S.byId[S.me.id].display_name = name;
+    showMe(); closeLayer(); render();
+    toast("เปลี่ยนชื่อเป็น \"" + name + "\" แล้ว");
+  };
+}
+$("#editMe").onclick = editMe; $("#editMe2").onclick = editMe;
+async function enter(user) {
+  const { data, error } = await sb.from("profiles").select("id,display_name,role").eq("id", user.id).limit(1);
+  if (error) { showLogin(thErr(error)); return; }
+  const p = data && data[0];
+  if (!p || p.role !== "staff") {
+    await sb.auth.signOut();
+    showLogin("บัญชีนี้ยังไม่มีสิทธิ์ครู — ให้ครูที่มีสิทธิ์แล้วเพิ่มให้ในเมนู \"สิทธิ์ครู\" หรือผู้ดูแลระบบรันคำสั่งใน supabase/admin.sql");
+    return;
+  }
+  S.me = { id: p.id, name: p.display_name, email: user.email };
+  $("#login").hidden = true; $("#app").hidden = false;
+  showMe();
+  render();
+  await loadAll();
+}
+$("#loginForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const btn = $("#loginBtn"); btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังเข้าสู่ระบบ...';
+  $("#loginErr").hidden = true;
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#em").value.trim(), password: $("#pw").value });
+  btn.disabled = false; btn.innerHTML = LOGIN_BTN;
+  if (error) { showLogin(thErr(error)); const cardEl = $("#loginForm"); cardEl.classList.remove("shake"); void cardEl.offsetWidth; cardEl.classList.add("shake"); return; }
+  $("#pw").value = "";
+  await enter(data.user);
+});
+// ---------------------------------------------------------------- forgot password
+// Works when the page is opened as a file: the reset e-mail carries a 6-digit code ({{ .Token }}).
+// When the page is hosted (and its URL is allowed in Supabase → Auth → URL Configuration),
+// the e-mail link also works: supabase-js signs in and fires PASSWORD_RECOVERY.
+const FG = { step: 1, viaLink: false };
+function showForgot(on, viaLink = false) {
+  $("#loginForm").hidden = on; $("#forgotForm").hidden = !on;
+  FG.step = viaLink ? 2 : 1; FG.viaLink = viaLink;
+  $("#fgErr").hidden = true; $("#fgOk").hidden = true;
+  $("#fgEmailRow").hidden = viaLink; $("#fgStep2").hidden = !viaLink; $("#fgCodeRow").hidden = viaLink; $("#fgHelp").hidden = true;
+  $("#fgLead").textContent = viaLink ? "ตั้งรหัสผ่านใหม่สำหรับบัญชีของคุณ" : "ใส่อีเมลของบัญชี ระบบจะส่งอีเมลตั้งรหัสผ่านใหม่ไปให้";
+  $("#fgBtn").textContent = viaLink ? "บันทึกรหัสผ่านใหม่" : "ส่งอีเมลตั้งรหัสผ่าน";
+  if (on && !viaLink) $("#fgEm").value = $("#em").value.trim();
+}
+$("#toForgot").addEventListener("click", () => showForgot(true));
+$("#toLogin").addEventListener("click", () => showForgot(false));
+$("#forgotForm").addEventListener("submit", async ev => {
+  ev.preventDefault();
+  const err = m => { const e = $("#fgErr"); e.hidden = !m; e.textContent = m || ""; };
+  const btn = $("#fgBtn"); err("");
+  const email = $("#fgEm").value.trim();
+  if (FG.step === 1) {
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err("กรุณาใส่อีเมลให้ถูกต้อง"); return; }
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังส่ง...';
+    const hosted = /^https?:/.test(location.protocol);
+    const { error } = await sb.auth.resetPasswordForEmail(email, hosted ? { redirectTo: location.origin + location.pathname } : {});
+    btn.disabled = false;
+    if (error) { btn.textContent = "ส่งอีเมลตั้งรหัสผ่าน"; err(thErr(error)); return; }
+    FG.step = 2;
+    $("#fgOk").hidden = false; $("#fgOk").textContent = "ส่งอีเมลแล้ว — เปิดอีเมลแล้วนำรหัส 6 หลักมาใส่ด้านล่าง";
+    $("#fgEmailRow").hidden = true; $("#fgStep2").hidden = false; $("#fgHelp").hidden = false;
+    btn.textContent = "บันทึกรหัสผ่านใหม่"; $("#fgCode").focus();
+    return;
+  }
+  const pw = $("#fgPw").value, pw2 = $("#fgPw2").value, code = $("#fgCode").value.replace(/\D/g, "");
+  if (!FG.viaLink && code.length < 6) { err("กรุณาใส่รหัส 6 หลักจากอีเมล"); return; }
+  if (pw.length < 8) { err("รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร"); return; }
+  if (pw !== pw2) { err("รหัสผ่านทั้งสองช่องไม่ตรงกัน"); return; }
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> กำลังบันทึก...';
+  if (!FG.viaLink) {
+    const v = await sb.auth.verifyOtp({ email, token: code, type: "recovery" });
+    if (v.error) { btn.disabled = false; btn.textContent = "บันทึกรหัสผ่านใหม่"; err(/expired|invalid/i.test(v.error.message) ? "รหัสไม่ถูกต้องหรือหมดอายุ — กดกลับแล้วขอรหัสใหม่" : thErr(v.error)); return; }
+  }
+  const { data, error } = await sb.auth.updateUser({ password: pw });
+  btn.disabled = false; btn.textContent = "บันทึกรหัสผ่านใหม่";
+  if (error) { err(/same|different/i.test(error.message) ? "รหัสผ่านใหม่ต้องไม่ซ้ำกับรหัสเดิม" : thErr(error)); return; }
+  $("#fgPw").value = ""; $("#fgPw2").value = ""; $("#fgCode").value = "";
+  if (location.hash.includes("type=recovery")) history.replaceState(null, "", location.pathname);
+  showForgot(false);
+  toast("ตั้งรหัสผ่านใหม่แล้ว ✓ ใช้รหัสนี้เข้าเกมได้ด้วย");
+  await enter(data.user);
+});
+sb.auth.onAuthStateChange(ev => { if (ev === "PASSWORD_RECOVERY") { $("#app").hidden = true; $("#login").hidden = false; showForgot(true, true); } });
+
+const LOGIN_BTN = `<span>เข้าสู่ระบบ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;
+$("#pwEye").addEventListener("click", () => { const i = $("#pw"), show = i.type === "password"; i.type = show ? "text" : "password";
+  $("#pwEye").classList.toggle("on", show); $("#pwEye").setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"); });
+try { $("#remember").checked = localStorage.getItem("gc-remember") !== "0"; } catch (e) { }
+$("#remember").addEventListener("change", e => { try { localStorage.setItem("gc-remember", e.target.checked ? "1" : "0"); } catch (er) { } });
+$("#logout").addEventListener("click", async () => { await sb.auth.signOut(); S.me = null; S.profiles = []; S.subs = []; showLogin(); });
+$("#refresh").addEventListener("click", () => loadAll());
+$("#logout2").addEventListener("click", () => $("#logout").click());
+$("#menuBtn").addEventListener("click", () => { document.body.classList.toggle("mini"); try { localStorage.setItem("gc-mini", document.body.classList.contains("mini") ? "1" : ""); } catch (e) { } });
+$("#fsBtn").addEventListener("click", () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); });
+function setTheme(t) { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; try { localStorage.setItem("gc-theme", t || ""); } catch (e) { } }
+$("#themeBtn").addEventListener("click", () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  setTheme(dark ? "light" : "dark"); if (S.me) render();
+});
+try { const t = localStorage.getItem("gc-theme"); if (t) document.documentElement.dataset.theme = t; if (localStorage.getItem("gc-mini")) document.body.classList.add("mini"); } catch (e) { }
+// login page: scale down to fit a single 16:9 screen (no scrolling) on laptops / projectors
+function fitLogin() {
+  const w = innerWidth, h = innerHeight;
+  const z = w > 1150 ? Math.max(0.55, Math.min(1, h / 930, w / 1720)) : 1;
+  document.documentElement.style.setProperty("--lgz", z.toFixed(3));
+}
+addEventListener("resize", fitLogin); fitLogin();
+(function leaves() {
+  const box = $("#leaves"); if (!box) return;
+  const P = '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/>';
+  box.innerHTML = Array.from({ length: 14 }, (_, i) => { const sz = 16 + Math.random() * 26, dur = 11 + Math.random() * 12;
+    return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="rgba(210,245,220,.55)" style="left:${Math.random() * 100}%;--dx:${(Math.random() * 120 - 60).toFixed(0)}px;--o:${(.25 + Math.random() * .45).toFixed(2)};animation-duration:${dur.toFixed(1)}s;animation-delay:${(-Math.random() * dur).toFixed(1)}s">${P}</svg>`; }).join("");
+})();
+document.addEventListener("click", e => { const t = e.target.closest('[data-a="pcol"]'); if (t) t.closest(".panel").classList.toggle("closed"); });
+
+// ---------------------------------------------------------------- data
+async function fetchAll(table) {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await sb.from(table).select("*").range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
+async function fetchOpt(t) { try { return { ok: true, rows: await fetchAll(t) }; } catch (e) { return { ok: false, rows: [] }; } }
+async function loadAll() {
+  if (S.loading) return;
+  S.loading = true; $("#refresh").innerHTML = '<span class="spin"></span> กำลังโหลด';
+  try {
+    const [p, mg, lp, c, s] = await Promise.all(["profiles", "minigame_results", "learning_progress", "certificates", "activity_submissions"].map(fetchAll));
+    S.profiles = p; S.mg = mg; S.lp = lp; S.certs = c; S.subs = s;
+    S.byId = Object.fromEntries(p.map(x => [x.id, x]));
+    const ex = await Promise.all(["activities", "rewards", "redemptions", "point_adjustments"].map(fetchOpt));
+    S.featOk = ex.every(x => x.ok);
+    S.acts = ex[0].rows.sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    S.actMap = Object.fromEntries(S.acts.map(a => [a.id, a]));
+    S.rewards = ex[1].rows.sort((a, b) => (a.sort || 0) - (b.sort || 0));
+    S.redeems = ex[2].rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    S.adjs = ex[3].rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+    const r = await sb.rpc("admin_users");
+    S.usersOk = !r.error; S.users = r.error ? {} : Object.fromEntries((r.data || []).map(u => [u.id, u]));
+    buildStats();
+    S.loadedAt = Date.now();
+    render();
+  } catch (e) {
+    toast("โหลดข้อมูลไม่สำเร็จ: " + thErr(e), "err");
+    if (/jwt|expired/i.test(String(e && e.message))) showLogin("หมดเวลาการเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่");
+  }
+  S.loading = false; $("#refresh").textContent = "รีเฟรช"; updStamp();
+}
+function buildStats() {
+  const st = {};
+  const g = id => st[id] || (st[id] = { lessons: 0, cleared: 0, clearedSet: new Set(), plays: 0, certs: 0, approved: 0, submitted: 0 });
+  S.lp.forEach(r => { if (r.passed) g(r.user_id).lessons++; });
+  S.mg.forEach(r => { const x = g(r.user_id); x.plays += r.plays || 0; if (r.cleared) x.clearedSet.add(r.mission_id); });
+  S.certs.forEach(r => g(r.user_id).certs++);
+  S.subs.forEach(r => { const x = g(r.user_id); if (r.status === "approved") x.approved++; if (r.status === "submitted") x.submitted++; });
+  Object.values(st).forEach(x => x.cleared = x.clearedSet.size);
+  S.stat = st;
+}
+function updStamp() { $("#upd").textContent = S.loadedAt ? "อัปเดต " + ago(S.loadedAt) : ""; }
+setInterval(() => {
+  updStamp();
+  const typing = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (S.me && !document.hidden && !typing && !$("#layer").innerHTML && Date.now() - S.loadedAt > 120000) loadAll();
+}, 30000);
+
+// ---------------------------------------------------------------- render shell
+function go(page) { S.page = page; render(); window.scrollTo(0, 0); }
+const NAV_GROUPS = [["ทั่วไป", ["overview", "reviews", "redeem"]], ["จัดการ", ["acts", "rewards", "points"]], ["ข้อมูล", ["students", "classes", "certs", "staff"]]];
+function renderNav() {
+  const badge = { reviews: S.subs.filter(s => s.status === "submitted").length, redeem: S.redeems.filter(r => r.status === "pending").length };
+  const T = Object.fromEntries(PAGES);
+  $("#nav").innerHTML = NAV_GROUPS.map(([g, ids]) => `<div class="nav-sec">${g}</div>` + ids.map(id => `<a href="#${id}" data-go="${id}" class="${S.page === id ? "on" : ""}" title="${T[id]}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICONS[id]}</svg>
+    <span class="t">${T[id]}</span>${badge[id] ? `<span class="badge">${badge[id]}</span>` : ""}</a>`).join("")).join("");
+  const n = badge.reviews + badge.redeem, b = $("#bellN"); b.hidden = !n; b.textContent = n;
+}
+function render() {
+  if (scanner) stopScan();
+  renderNav();
+  $("#pageTitle").textContent = PAGES.find(p => p[0] === S.page)[1];
+  const P = VIEWS[S.page];
+  $("#page").innerHTML = (P.head ? P.head() : "") + `<div id="res">${P.body()}</div>`;
+  after();
+}
+function refreshRes() { $("#res").innerHTML = VIEWS[S.page].body(); after(); }
+function after() { if (S.page === "reviews") { loadImages(); aiLoadExamples().then(aiStatusUpdate); aiAutoCheck(); } if (S.page === "overview") { bindArea(); countUp(); } }
+
+// ---------------------------------------------------------------- charts
+function hbar(rows, fmt = v => num(v), max) {
+  if (!rows.length) return `<div class="empty">ยังไม่มีข้อมูล</div>`;
+  max = max ?? Math.max(1, ...rows.map(r => r.value));
+  return `<div class="hbar">${rows.map(r => `<div class="hb-row" data-tip="${esc(r.tip || "")}">
+    <div class="hb-l" title="${esc(r.label)}">${esc(r.label)}</div>
+    <div class="hb-t"><div class="hb-f" style="width:${(r.value / max * 100).toFixed(1)}%"></div></div>
+    <div class="hb-v">${fmt(r.value)}</div></div>`).join("")}</div>`;
+}
+function statusStack(rows) {
+  const keys = ["registered", "submitted", "approved", "rejected"];
+  const max = Math.max(1, ...rows.map(r => r.total));
+  const legend = `<div class="legend">${keys.map(k => `<span><i style="background:${STATUS[k].c}"></i>${STATUS[k].t}</span>`).join("")}</div>`;
+  if (!rows.some(r => r.total)) return legend + `<div class="empty">ยังไม่มีนักเรียนลงทะเบียนกิจกรรม</div>`;
+  return legend + `<div class="hbar">${rows.map(r => `<div class="hb-row" data-tip="${esc(r.label + "\n" + keys.map(k => STATUS[k].t + ": " + r[k] + " คน").join("\n"))}">
+    <div class="hb-l" title="${esc(r.label)}">${esc(r.label)}</div>
+    <div class="hb-t"><div class="stk" style="width:${(r.total / max * 100).toFixed(1)}%">${keys.filter(k => r[k]).map(k =>
+      `<i style="flex:${r[k]};background:${STATUS[k].c}"></i>`).join("")}</div></div>
+    <div class="hb-v">${num(r.total)}</div></div>`).join("")}</div>`;
+}
+
+// ---------------------------------------------------------------- pages
+const VIEWS = {};
+
+// ================================================================ overview (admin layout)
+const DAY = 864e5;
+const KI = {
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>', tree: '<path d="M12 22v-6M8 16h8l-4-12z"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', leaf: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/>' };
+const svgI = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KI[k]}</svg>`;
+const panel = (title, sub, body, cls = "") => `<section class="card panel ${cls}"><header><h2>${title}</h2>${sub ? `<small>${sub}</small>` : ""}
+  <span class="tools"><button type="button" data-a="pcol" aria-label="ย่อหรือขยาย">▲</button></span></header><div class="pbody">${body}</div></section>`;
+const cnt = (v, d = 0) => `<span class="cnt" data-v="${v}" data-d="${d}">${Number(v).toLocaleString("th-TH", { maximumFractionDigits: d })}</span>`;
+function weekly(items) {
+  const now = Date.now(); let cur = 0, prev = 0;
+  for (const it of items) {
+    if (!it.t) continue;
+    const age = now - new Date(it.t);
+    if (age < 0 || isNaN(age)) continue;
+    if (age < 7 * DAY) cur += it.w ?? 1; else if (age < 14 * DAY) prev += it.w ?? 1;
+  }
+  return [cur, prev];
+}
+function trendTxt([cur, prev], unit = "") {
+  if (!cur && !prev) return `ไม่มีรายการใหม่ใน 7 วัน`;
+  if (!prev) return `<b class="up">▲ +${fmt1(cur)}${unit}</b> ใน 7 วันนี้`;
+  const p = Math.round((cur - prev) / prev * 100);
+  return `<b class="${p >= 0 ? "up" : "down"}">${p >= 0 ? "▲" : "▼"} ${Math.abs(p)}%</b> จากสัปดาห์ก่อน`;
+}
+const kcell = (icon, label, value, trend, extra = "") => `<div class="kc ${extra}"><div class="l">${svgI(icon)}${label}</div><div class="v">${value}</div><div class="t">${trend}</div></div>`;
+
+VIEWS.overview = { body() {
+  const st = students(), n = st.length;
+  const approvedSubs = S.subs.filter(s => s.status === "approved");
+  const waiting = S.subs.filter(s => s.status === "submitted");
+  const redeemed = S.redeems.filter(r => r.status !== "cancelled");
+  const toCollect = S.redeems.filter(r => r.status === "pending").length;
+  const im = impact();
+  const adjPlus = S.adjs.filter(a => a.amount > 0).reduce((t, a) => t + a.amount, 0);
+  const A = id => S.actMap[id] || {};
+  const strip = `<div class="kstrip anim">
+    ${kcell("users", "ผู้เล่นที่เข้าร่วม", cnt(n), trendTxt(weekly(st.map(p => ({ t: p.created_at })))))}
+    ${kcell("check", "ภารกิจที่สำเร็จ", cnt(approvedSubs.length), trendTxt(weekly(approvedSubs.map(s => ({ t: s.reviewed_at })))))}
+    ${`<div class="kc go ${waiting.length ? "hot" : ""}" data-go="reviews"><div class="l">${svgI("image")}ภาพที่รอตรวจสอบ</div><div class="v">${cnt(waiting.length)}</div>
+       <div class="t">${waiting.length ? "กดเพื่อไปตรวจ →" : "ตรวจครบแล้ว"}</div></div>`}
+    ${`<div class="kc go" data-go="redeem"><div class="l">${svgI("gift")}ของรางวัลที่ถูกแลก</div><div class="v">${cnt(redeemed.length)}</div>
+       <div class="t">${toCollect ? `รอมารับ <b>${toCollect}</b> ชิ้น` : trendTxt(weekly(redeemed.map(r => ({ t: r.created_at }))))}</div></div>`}
+    ${kcell("trash", "ขยะที่เก็บได้", cnt(im.waste, 1) + "<small>กก.</small>", trendTxt(weekly(approvedSubs.map(s => ({ t: s.reviewed_at, w: +A(s.activity_id).waste_kg || 0 }))), " กก."))}
+    ${kcell("tree", "ต้นไม้ที่ปลูก (ยืนยัน)", cnt(im.trees) + "<small>ต้น</small>", im.treesPend ? `รอตรวจอีก <b>${im.treesPend}</b> ต้น` : trendTxt(weekly(approvedSubs.map(s => ({ t: s.reviewed_at, w: +A(s.activity_id).trees || 0 }))), " ต้น"))}
+    ${kcell("bolt", "พลังงานที่ประหยัด", cnt(im.kwh, 1) + "<small>kWh</small>", `ประหยัดน้ำ <b>${fmt1(im.water)}</b> ลิตร`)}
+    ${kcell("leaf", "Green Points ที่แจก", cnt(im.gp + adjPlus), trendTxt(weekly([...approvedSubs.map(s => ({ t: s.reviewed_at, w: +A(s.activity_id).gp || 0 })), ...S.adjs.filter(a => a.amount > 0).map(a => ({ t: a.created_at, w: a.amount }))])))}
+  </div>`;
+  // activity over 30 days
+  const series = [
+    { name: "ส่งหลักฐาน", color: "var(--s1)", dates: S.subs.filter(s => s.submitted_on).map(s => s.submitted_on) },
+    { name: "แลกของรางวัล", color: "var(--s2)", dates: S.redeems.map(r => r.created_at) },
+    { name: "อนุมัติแล้ว", color: "var(--s3)", dates: approvedSubs.map(s => s.reviewed_at) } ];
+  const legend = `<div class="legend" style="margin:0 0 6px">${series.map(s => `<span><i class="sw" style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>`;
+  const seats = allActs().filter(a => a.active !== false && a.seats).map(a => { const k = S.subs.filter(s => s.activity_id === a.id).length; return { a, k, p: Math.min(100, pct(k, a.seats)) }; })
+    .sort((x, y) => y.p - x.p).slice(0, 6);
+  const perf = seats.length ? `<div class="perf">${seats.map(r => `<div class="row" data-tip="${esc(r.a.name + "\nจองแล้ว " + r.k + " จาก " + r.a.seats + " ที่นั่ง")}">
+      <div><span>${esc(r.a.name)}</span><span class="rv-m">${r.k}/${r.a.seats}</span></div><div class="pbar"><i style="width:${r.p}%"></i></div></div>`).join("")}</div>
+    <div class="mini-list" style="margin-top:14px"><a data-go="acts">จัดการกิจกรรมและสถานที่ <b>→</b></a></div>` : `<div class="empty">ยังไม่มีกิจกรรมที่กำหนดที่นั่ง</div>`;
+  // lessons, categories, overall progress
+  const allDone = st.filter(p => stat(p.id).lessons >= LESSONS.length).length;
+  const lessons = LESSONS.map(([id, t]) => { const k = new Set(S.lp.filter(r => r.lesson_id === id && r.passed).map(r => r.user_id)).size;
+    return { label: t, value: pct(k, n), tip: `${t}\nผ่านแล้ว ${k} จาก ${n} คน` }; });
+  const cats = ACT_CATS.map((c, i) => ({ label: c, color: `var(--s${i + 1})`, value: S.subs.filter(s => (A(s.activity_id).cat || actInfo(s.activity_id)[1]) === c).length }));
+  const passedAll = st.reduce((t, p) => t + Math.min(LESSONS.length, stat(p.id).lessons), 0);
+  const prog = n ? passedAll / (n * LESSONS.length) : 0;
+  const notStarted = st.filter(p => !S.lp.some(r => r.user_id === p.id)).length;
+  const gaugeCard = gauge(prog, "บทเรียนที่ผ่านแล้ว") + `<div class="gauge-sub"><span>${num(passedAll)} บท</span><span>เป้าหมาย ${num(n * LESSONS.length)} บท</span></div>
+    <div class="mini-list"><a data-go="reviews">รอตรวจหลักฐาน <b>${waiting.length}</b></a><a data-go="redeem">รอมารับของรางวัล <b>${toCollect}</b></a>
+    <a data-go="acts">กิจกรรมที่เปิดอยู่ <b>${allActs().filter(a => a.active !== false).length}</b></a><a data-go="students">ยังไม่เริ่มเรียน <b>${notStarted}</b></a></div>`;
+  // recent activity, classes, rewards, games, top 10
+  const byClass = classList().map(c => { const m = st.filter(p => p.class_name === c); const avg = m.length ? Math.round(m.reduce((a, p) => a + (p.green_score || 0), 0) / m.length) : 0;
+    return { label: c, value: avg, n: m.length, tip: `${c}\nคะแนนสีเขียวเฉลี่ย ${num(avg)}\nนักเรียน ${m.length} คน` }; }).filter(r => r.n).sort((a, b) => b.value - a.value);
+  const pop = S.rewards.map(w => { const k = redeemed.filter(r => r.reward_id === w.id).length; return { label: (w.icon || "") + " " + w.name, value: k, tip: `${w.name}\nแลกแล้ว ${k} ชิ้น • คงเหลือ ${w.stock} ชิ้น` }; })
+    .filter(r => r.value).sort((a, b) => b.value - a.value);
+  const games = MISSIONS.map(([id, t]) => { const rs = S.mg.filter(r => r.mission_id === id); const plays = rs.reduce((a, r) => a + (r.plays || 0), 0);
+    return { label: t, value: plays, tip: `${t}\nเล่นทั้งหมด ${plays} ครั้ง • ผู้เล่น ${new Set(rs.map(r => r.user_id)).size} คน` }; });
+  const top = [...st].sort((a, b) => (b.green_score || 0) - (a.green_score || 0)).slice(0, 10);
+  const topTbl = top.length ? `<div class="tblwrap" style="margin:-6px -18px -18px"><table><thead><tr><th>#</th><th>ชื่อ</th><th>ห้อง</th><th class="num">เลเวล</th><th class="num">คะแนน</th></tr></thead><tbody>
+    ${top.map((p, i) => `<tr class="click" data-stu="${p.id}"><td>${i + 1}</td><td>${esc(p.display_name)}</td><td>${esc(p.class_name || "–")}</td><td class="num">${p.level || 1}</td><td class="num"><b>${num(p.green_score)}</b></td></tr>`).join("")}
+    </tbody></table></div>` : `<div class="empty">ยังไม่มีนักเรียน</div>`;
+  return `${S.featOk ? "" : featNote()}${strip}
+  <div class="grid gmain anim">${panel("ความเคลื่อนไหวในระบบ", "30 วันล่าสุด", legend + areaChart(series, 30))}${panel("ที่นั่งกิจกรรมที่ถูกจอง", "", perf)}</div>
+  <div class="grid g3 mt anim">${panel("อัตราผ่านบทเรียน", `เรียนครบ ${LESSONS.length} บท ${num(allDone)} คน`, hbar(n ? lessons : [], v => v + "%", 100))}
+    ${panel("ผู้เข้าร่วมตามประเภทกิจกรรม", "ทุกสถานะ", donut(cats))}${panel("ความคืบหน้าการเรียนรู้รวม", "ทั้งวิทยาลัย", gaugeCard)}</div>
+  <div class="grid g3 mt anim">${panel("ความเคลื่อนไหวล่าสุด", "", timeline())}${panel("คะแนนสีเขียวเฉลี่ยรายห้อง", "", hbar(byClass))}${panel("ของรางวัลยอดนิยม", "จำนวนที่ถูกแลก", hbar(pop))}</div>
+  <div class="grid g2 mt anim">${panel("การเล่นมินิเกม", "จำนวนครั้งทั้งหมด", hbar(S.mg.length ? games : []))}${panel("10 อันดับคะแนนสีเขียว", "", topTbl)}</div>`;
+} };
+
+// ---------------------------------------------------------------- chart helpers
+function dayStart(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x.getTime(); }
+function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+function smoothPath(pts, yMin, yMax) {
+  if (pts.length < 2) return "";
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  const cl = v => Math.max(yMin, Math.min(yMax, v));
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, cl(p1[1] + (p2[1] - p0[1]) / 6)], c2 = [p2[0] - (p3[0] - p1[0]) / 6, cl(p2[1] - (p3[1] - p1[1]) / 6)];
+    d += ` C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+  }
+  return d;
+}
+function areaChart(series, days) {
+  const W = 800, H = 260, L = 34, R = 12, T = 12, B = 28;
+  const start = dayStart(Date.now()) - (days - 1) * DAY;
+  const bins = series.map(s => { const a = Array(days).fill(0); s.dates.forEach(d => { if (!d) return; const i = Math.round((dayStart(d) - start) / DAY); if (i >= 0 && i < days) a[i]++; }); return a; });
+  const max = niceMax(Math.max(4, ...bins.flat()));
+  const x = i => L + i * (W - L - R) / (days - 1), y = v => T + (H - T - B) * (1 - v / max);
+  const ticks = [0, .25, .5, .75, 1].map(f => f * max);
+  const dl = i => { const d = new Date(start + i * DAY); return `${d.getDate()} ${TH_M[d.getMonth()]}`; };
+  let s = `<svg class="area" viewBox="0 0 ${W} ${H}" role="img" aria-label="กราฟความเคลื่อนไหว ${days} วันล่าสุด"><defs>${series.map((sr, i) =>
+    `<linearGradient id="ag${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sr.color}" stop-opacity=".32"/><stop offset="1" stop-color="${sr.color}" stop-opacity=".02"/></linearGradient>`).join("")}</defs>
+    <g class="grid">${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${Math.round(v)}</text>`).join("")}</g>
+    ${Array.from({ length: days }, (_, i) => i).filter(i => i % 5 === 0 || i === days - 1).map(i => `<text class="ax" x="${x(i)}" y="${H - 8}" text-anchor="middle">${dl(i)}</text>`).join("")}`;
+  bins.forEach((b, i) => {
+    const pts = b.map((v, k) => [x(k), y(v)]);
+    const line = smoothPath(pts, T, y(0));
+    s += `<path class="fill" d="${line} L${x(days - 1)},${y(0)} L${x(0)},${y(0)} Z" fill="url(#ag${i})"/>`;
+    s += `<path class="ln" d="${line}" stroke="${series[i].color}" pathLength="1000" style="--len:1000"/>`;
+  });
+  s += `<line class="hair" x1="0" x2="0" y1="${T}" y2="${y(0)}" visibility="hidden"/>${series.map((sr, i) => `<circle class="dot" r="5" fill="${sr.color}" data-i="${i}" visibility="hidden"/>`).join("")}
+    <rect class="hov" x="${L}" y="${T}" width="${W - L - R}" height="${H - T - B}" fill="transparent"/></svg>`;
+  S._area = { bins, series, days, start, x, y, L, R, W };
+  return `<div class="area-wrap">${s}</div>`;
+}
+function bindArea() {
+  const svg = document.querySelector(".area"), A = S._area; if (!svg || !A) return;
+  const hair = svg.querySelector(".hair"), dots = svg.querySelectorAll(".dot"), tip = $("#tip");
+  const move = e => {
+    const r = svg.getBoundingClientRect(), px = (e.clientX - r.left) * (A.W / r.width);
+    const i = Math.max(0, Math.min(A.days - 1, Math.round((px - A.L) / ((A.W - A.L - A.R) / (A.days - 1)))));
+    const X = A.x(i); hair.setAttribute("x1", X); hair.setAttribute("x2", X); hair.setAttribute("visibility", "visible");
+    dots.forEach((d, k) => { d.setAttribute("cx", X); d.setAttribute("cy", A.y(A.bins[k][i])); d.setAttribute("visibility", "visible"); });
+    tip.textContent = thDate(A.start + i * DAY) + "\n" + A.series.map((s, k) => `${s.name}: ${A.bins[k][i]}`).join("\n");
+    tip.hidden = false;
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px";
+  };
+  const hide = () => { hair.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); tip.hidden = true; };
+  svg.addEventListener("mousemove", move); svg.addEventListener("mouseleave", hide);
+}
+function donut(rows) {
+  const total = rows.reduce((t, r) => t + r.value, 0);
+  if (!total) return `<div class="empty">ยังไม่มีผู้ลงทะเบียนกิจกรรม</div>`;
+  const R = 62, C = 2 * Math.PI * R, gap = rows.filter(r => r.value).length > 1 ? 3 : 0; let off = 0;
+  const segs = rows.filter(r => r.value).map(r => { const len = r.value / total * C;
+    const el = `<circle class="seg" r="${R}" cx="85" cy="85" fill="none" stroke="${r.color}" stroke-width="26" stroke-dasharray="${Math.max(0.5, len - gap)} ${C}" stroke-dashoffset="${-off}"
+      transform="rotate(-90 85 85)" data-tip="${esc(r.label + ": " + r.value + " คน (" + Math.round(r.value / total * 100) + "%)")}"/>`; off += len; return el; }).join("");
+  return `<div class="donut-wrap"><svg viewBox="0 0 170 170" role="img" aria-label="สัดส่วนผู้เข้าร่วมตามประเภทกิจกรรม">${segs}
+    <text x="85" y="82" text-anchor="middle" style="font:600 26px Prompt;fill:var(--ink)">${num(total)}</text><text x="85" y="102" text-anchor="middle" style="font:12px Sarabun;fill:var(--muted)">ผู้เข้าร่วม</text></svg>
+    <div class="dleg">${rows.map(r => `<div><i style="background:${r.color}"></i><span>${esc(r.label)}</span><b>${Math.round(r.value / total * 100)}%</b></div>`).join("")}</div></div>`;
+}
+function gauge(p, label) {
+  const cx = 120, cy = 118, r = 92, pt = t => { const a = Math.PI - t * Math.PI; return [cx + r * Math.cos(a), cy - r * Math.sin(a)]; };
+  const arc = (a, b) => { const [x1, y1] = pt(a), [x2, y2] = pt(b); return `M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0 1 ${x2.toFixed(1)},${y2.toFixed(1)}`; };
+  const v = Math.max(0, Math.min(1, p)), na = Math.PI - v * Math.PI;
+  return `<div class="gauge"><svg viewBox="0 0 240 178" role="img" aria-label="${label} ${Math.round(v * 100)}%">
+    <path d="${arc(0, 1)}" fill="none" stroke="var(--track)" stroke-width="22"/>
+    ${v > 0.005 ? `<path class="ln" d="${arc(0, Math.max(v, 0.01))}" fill="none" stroke="var(--s3)" stroke-width="22" pathLength="1000" style="--len:1000;stroke-linecap:butt"/>` : ""}
+    <line x1="${cx}" y1="${cy}" x2="${(cx + r * 0.62 * Math.cos(na)).toFixed(1)}" y2="${(cy - r * 0.62 * Math.sin(na)).toFixed(1)}" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="${cx}" cy="${cy}" r="7" fill="var(--ink)"/>
+    <text class="gv" x="${cx}" y="${cy + 40}" text-anchor="middle">${Math.round(v * 100)}%</text><text class="gl" x="${cx}" y="${cy + 58}" text-anchor="middle">${label}</text></svg></div>`;
+}
+function timeline() {
+  const nm = id => esc((S.byId[id] || {}).display_name || "นักเรียน");
+  const ev = [];
+  S.subs.forEach(s => {
+    if (s.submitted_on && s.status !== "registered") ev.push({ t: s.submitted_on, c: "var(--s1)", h: `${nm(s.user_id)} ส่งหลักฐาน <span class="rv-m">${esc(actInfo(s.activity_id)[0])}</span>` });
+    if (s.status === "approved" && s.reviewed_at) ev.push({ t: s.reviewed_at, c: "var(--s3)", h: `อนุมัติกิจกรรมของ ${nm(s.user_id)}` });
+  });
+  S.redeems.forEach(r => {
+    ev.push({ t: r.created_at, c: "var(--s2)", h: `${nm(r.user_id)} แลก ${esc(r.reward_name)}` });
+    if (r.status === "collected" && r.collected_at) ev.push({ t: r.collected_at, c: "var(--s6)", h: `ส่งมอบ ${esc(r.reward_name)} ให้ ${nm(r.user_id)}` });
+  });
+  S.adjs.forEach(a => ev.push({ t: a.created_at, c: "var(--s4)", h: `${a.amount > 0 ? "+" : ""}${a.amount} GP ให้ ${nm(a.user_id)} <span class="rv-m">${esc(a.reason)}</span>` }));
+  const list = ev.filter(e => e.t).sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 8);
+  if (!list.length) return `<div class="empty">ยังไม่มีความเคลื่อนไหว</div>`;
+  return `<ul class="tl">${list.map(e => `<li style="--dotc:${e.c}"><div class="tt">${e.h}</div><div class="tm">${ago(e.t)}</div></li>`).join("")}</ul>`;
+}
+function countUp() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  document.querySelectorAll(".cnt").forEach(el => {
+    const v = +el.dataset.v, d = +el.dataset.d || 0, t0 = performance.now(), dur = 900;
+    if (!v) return;
+    const step = now => { const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (v * e).toLocaleString("th-TH", { maximumFractionDigits: d, minimumFractionDigits: k < 1 ? 0 : 0 }); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
+function impact() {
+  const r = { waste: 0, wasteRep: 0, trees: 0, treesPend: 0, kwh: 0, water: 0, gp: 0 };
+  S.subs.forEach(s => {
+    const a = S.actMap[s.activity_id]; if (!a) return;
+    if (s.status === "approved") { r.waste += +a.waste_kg || 0; r.trees += +a.trees || 0; r.kwh += +a.kwh || 0; r.water += +a.water_l || 0; r.gp += +a.gp || 0; }
+    if (s.status === "approved" || s.status === "submitted") r.wasteRep += +a.waste_kg || 0;
+    if (s.status === "submitted") r.treesPend += +a.trees || 0;
+  });
+  return r;
+}
+function featNote() {
+  return `<div class="note"><b>ยังไม่ได้ติดตั้งตารางของระบบหลังบ้าน</b> — ไปที่ Supabase → SQL Editor แล้วรันไฟล์ <code>supabase/admin.sql</code>
+    เพื่อเปิดใช้การจัดการกิจกรรม ของรางวัล การตรวจ QR และการเพิ่ม/ลดคะแนน</div>`;
+}
+
+VIEWS.reviews = {
+  head() {
+    const c = k => S.subs.filter(s => s.status === k).length;
+    return `<div class="tabs">${["submitted", "approved", "rejected", "registered"].map(k =>
+      `<button data-rtab="${k}" class="${S.rf.tab === k ? "on" : ""}">${STATUS[k].t}<span class="n">(${c(k)})</span></button>`).join("")}</div>
+    <div class="filters"><input type="search" id="rq" placeholder="ค้นหาชื่อ รหัสนักศึกษา หรือกิจกรรม" value="${esc(S.rf.q)}">
+      <select id="rcls">${classOptions(S.rf.cls)}</select></div>
+    <div class="card aibar"><span id="aiStatus">${aiStatusHtml()}</span>
+      <span class="aibar-b"><button class="aibtn" data-a="aiBackfill">🧠 สอน AI จากประวัติทั้งหมด</button><button class="aibtn" data-a="aiAll">🔍 ตรวจทุกรูปที่รอ</button></span></div>`;
+  },
+  body() {
+    const q = S.rf.q.toLowerCase();
+    const list = S.subs.filter(s => {
+      if (s.status !== S.rf.tab) return false;
+      const p = S.byId[s.user_id] || {};
+      if (S.rf.cls && p.class_name !== S.rf.cls) return false;
+      if (!q) return true;
+      return [p.display_name, p.student_id, actInfo(s.activity_id)[0], emailOf(s.user_id)].some(v => String(v || "").toLowerCase().includes(q));
+    }).sort((a, b) => String(a.submitted_on || a.updated_at).localeCompare(String(b.submitted_on || b.updated_at)) * (S.rf.tab === "submitted" ? 1 : -1));
+    if (!list.length) return `<div class="card empty">${S.rf.tab === "submitted" ? "ไม่มีหลักฐานรอตรวจ — ตรวจครบแล้ว 🎉" : "ไม่มีรายการ"}</div>`;
+    return `<div class="rv-list">${list.map(reviewCard).join("")}</div>`;
+  } };
+function reviewCard(s) {
+  const p = S.byId[s.user_id] || {}; const a = actInfo(s.activity_id); const ai = s.ai_check || {};
+  const key = esc(s.user_id + "|" + s.activity_id);
+  const checks = Array.isArray(ai.checks) ? ai.checks : [];
+  const aiHtml = ai.verdict ? `<details class="ai"><summary>ตรวจเบื้องต้นโดยระบบ: <b class="${ai.ok ? "y" : "x"}">${ai.ok ? "✓ ผ่าน" : "✕ ควรตรวจละเอียด"}</b>
+      ${ai.score != null ? `(${Math.round(ai.score * 100)}%)` : ""}</summary><div class="rv-m">${esc(ai.verdict)}</div>
+      <ul>${checks.map(c => `<li class="${c[1] ? "y" : "x"}">${c[1] ? "✓" : "✕"} ${esc(c[0])} <span class="rv-m">— ${esc(c[2] || "")}</span></li>`).join("")}</ul></details>` : "";
+  let foot = "";
+  if (s.status === "submitted") foot = `<div class="rv-act"><button class="ok" data-approve="${key}">✓ อนุมัติ</button><button class="danger" data-reject="${key}">✕ ไม่อนุมัติ</button></div>`;
+  else if (s.status === "approved") foot = `<div class="rv-m">อนุมัติเมื่อ ${thDT(s.reviewed_at)} ${s.reviewed_by && S.byId[s.reviewed_by] ? "โดย " + esc(S.byId[s.reviewed_by].display_name) : ""}</div>`;
+  else if (s.status === "rejected") foot = `<div class="rv-m" style="color:var(--crit-t)">เหตุผล: ${esc(s.reject_reason || "–")}</div><div class="rv-m">${thDT(s.reviewed_at)}</div>
+    <div class="rv-act"><button class="ok sm" data-approve="${key}">เปลี่ยนเป็นอนุมัติ</button></div>`;
+  return `<article class="card rv">
+    <div class="rv-img ${s.evidence_path ? "" : "none"}" ${s.evidence_path ? `data-path="${esc(s.evidence_path)}" role="button" aria-label="ดูรูปขนาดใหญ่"` : ""}>${s.evidence_path ? '<span class="spin"></span>' : "ไม่มีรูป"}</div>
+    <div class="rv-b">
+      <div class="rv-n" data-stu="${s.user_id}" style="cursor:pointer">${esc(p.display_name || "ไม่ทราบชื่อ")}</div>
+      <div class="rv-m">${esc(p.class_name || "ไม่ระบุห้อง")}${p.student_id ? " • รหัส " + esc(p.student_id) : ""}</div>
+      <div class="rv-a">${esc(a[0])}</div>
+      <div><span class="chip">${esc(a[1])}</span> <span class="chip">+${a[2]} GP</span> ${statusChip(s.status)}</div>
+      <div class="rv-m">ลงทะเบียน ${thDate(s.registered_on)}${s.submitted_on ? " • ส่งหลักฐาน " + thDate(s.submitted_on) : ""}</div>
+      ${s.note ? `<div class="rv-note">“${esc(s.note)}”</div>` : ""}
+      ${aiHtml}
+      ${s.evidence_path ? (r => `<div class="aiv ${r ? r.lvl : ""}" ${r ? "" : "hidden"}>${r ? r.html : ""}</div>
+      <div class="rv-act"><button class="aibtn" data-a="aiCheck" data-id="${key}">🔍 ${r ? "ตรวจซ้ำด้วย AI" : "ตรวจรูปด้วย AI (ฟรี)"}</button></div>`)(AI.res[s.user_id + "|" + s.activity_id]) : ""}
+      ${foot}
+    </div></article>`;
+}
+
+// ---------------------------------------------------------------- self-learning AI photo check (free, runs in this browser)
+// Base model: CLIP (open-source) via transformers.js. Every photo becomes a 512-number "fingerprint"
+// (embedding) locally; nothing is sent to an AI service. The AI learns from every teacher decision:
+//   * zero-shot prior     : photo vs text descriptions of the activity type / non-evidence pictures
+//   * k-nearest neighbours : how similar photos were decided before (same activity type counts double)
+//   * logistic regression  : trained in the browser on all examples (+ per-category bias), class-balanced,
+//                            mistakes the AI made earlier are weighted x2 (hard-example learning)
+//   * duplicate detector   : near-identical photo to any earlier evidence (any student)
+// The more decisions, the more the learned part outweighs the prior. Examples are shared by all
+// teachers in table ai_examples (supabase/ai_learning.sql); without it they stay in this browser.
+const AI_LIB = "https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2";
+const AI_MODEL = "Xenova/clip-vit-base-patch32";
+const AI_CATS = ["ปลูกต้นไม้", "เก็บขยะ", "คัดแยกขยะ", "จิตอาสา", "ประหยัดพลังงาน", "ประหยัดน้ำ"];
+const AI_LABELS = {
+  "ปลูกต้นไม้": ["people planting a tree in the ground", "a young tree seedling planted in soil", "people gardening outdoors with plants"],
+  "เก็บขยะ": ["people picking up litter and trash outdoors", "a bag full of collected garbage", "volunteers cleaning up rubbish"],
+  "คัดแยกขยะ": ["sorting recyclable waste into bins", "plastic bottles and cans for recycling", "colored recycling bins with waste"],
+  "จิตอาสา": ["volunteers doing community work outdoors", "people cleaning a public area together", "a group of students volunteering"],
+  "ประหยัดพลังงาน": ["a dark room with the lights switched off", "a hand switching off a light switch", "candles in a dark room during earth hour"],
+  "ประหยัดน้ำ": ["a dripping water tap being checked", "fixing a leaking faucet", "a water tap in a bathroom or sink"],
+};
+const AI_GENERIC = ["people doing an environmental activity outdoors", "students taking part in a green activity"];
+const AI_OTHER = [["a selfie portrait of a person's face", "ภาพเซลฟี่ / ภาพบุคคล"], ["a screenshot of a phone or computer screen", "ภาพหน้าจอ"],
+  ["a blank wall or empty floor", "ภาพว่าง / ผนัง"], ["a plate of food", "ภาพอาหาร"], ["a page of printed text or a document", "ภาพเอกสาร"],
+  ["a cartoon or drawing", "ภาพการ์ตูน / ภาพวาด"], ["an empty classroom", "ห้องเรียนว่าง"]];
+const AI = { ex: [], loaded: false, shared: null, lr: null, lrN: -1, emb: {}, res: {}, busy: false, queue: [], acc: null, status: "" };
+
+// ---- model (overridable for tests: window.AI_STUB = { image(url) -> Float32Array, text(list) -> Float32Array[] })
+let _ai = null;
+async function aiModel(onProgress) {
+  if (window.AI_STUB) return window.AI_STUB;
+  if (_ai) return _ai;
+  const T = await aiTimeout(import(AI_LIB), 60000);
+  T.env.allowLocalModels = false;
+  const prog = p => { if (p.status === "progress" && onProgress) onProgress(Math.round(p.progress || 0)); };
+  const [proc, vision, tok, text] = await aiTimeout(Promise.all([
+    T.AutoProcessor.from_pretrained(AI_MODEL),
+    T.CLIPVisionModelWithProjection.from_pretrained(AI_MODEL, { quantized: true, progress_callback: prog }),
+    T.AutoTokenizer.from_pretrained(AI_MODEL),
+    T.CLIPTextModelWithProjection.from_pretrained(AI_MODEL, { quantized: true, progress_callback: prog })]), 300000);
+  _ai = {
+    async image(url) { const img = await T.RawImage.fromURL(url); const { image_embeds } = await vision(await proc(img)); return aiNorm(Float32Array.from(image_embeds.data)); },
+    async text(list) { const { text_embeds } = await text(tok(list, { padding: true, truncation: true })); const d = text_embeds.dims[1];
+      return list.map((_, i) => aiNorm(Float32Array.from(text_embeds.data.slice(i * d, (i + 1) * d)))); },
+  };
+  return _ai;
+}
+// a model download that hangs must never block the dashboard
+function aiTimeout(p, ms) { return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("AI model load timed out")), ms))]); }
+function aiNorm(v) { let s = 0; for (const x of v) s += x * x; s = Math.sqrt(s) || 1; for (let i = 0; i < v.length; i++) v[i] /= s; return v; }
+function aiDot(a, b) { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; }
+let _aiText = null;
+async function aiTextBank(m) {
+  if (_aiText) return _aiText;
+  const all = [...new Set([...Object.values(AI_LABELS).flat(), ...AI_GENERIC, ...AI_OTHER.map(o => o[0])])];
+  const embs = await m.text(all); _aiText = {}; all.forEach((t, i) => _aiText[t] = embs[i]); return _aiText;
+}
+
+// ---- examples store (Supabase table, falls back to this browser)
+async function aiLoadExamples() {
+  if (AI.loaded) return;
+  const { data, error } = await sb.from("ai_examples").select("evidence_path,user_id,activity_id,cat,label,emb,ai_pred").limit(5000);
+  if (error) { AI.shared = false; try { AI.ex = JSON.parse(localStorage.getItem("gc_ai_examples") || "[]"); } catch (e) { AI.ex = []; } }
+  else { AI.shared = true; AI.ex = data || []; }
+  AI.ex.forEach(e => e.emb = Float32Array.from(e.emb));
+  AI.loaded = true;
+}
+async function aiSaveExample(e) {
+  const i = AI.ex.findIndex(x => x.evidence_path === e.evidence_path);
+  if (i >= 0) AI.ex[i] = e; else AI.ex.push(e);
+  AI.lr = null; AI.acc = null;
+  const row = { ...e, emb: Array.from(e.emb) };
+  if (AI.shared) { const { error } = await sb.from("ai_examples").upsert(row, { onConflict: "evidence_path" }); if (error) AI.shared = false; }
+  if (!AI.shared) { try { localStorage.setItem("gc_ai_examples", JSON.stringify(AI.ex.map(x => ({ ...x, emb: Array.from(x.emb) })))); } catch (err) {} }
+}
+
+// ---- learning
+function aiFeat(e, cat) { return { v: e, c: Math.max(0, AI_CATS.indexOf(cat)) }; }
+function aiTrainLR() {
+  const n = AI.ex.length; if (AI.lr && AI.lrN === n) return AI.lr;
+  const pos = AI.ex.filter(e => e.label === 1).length, neg = n - pos;
+  if (pos < 3 || neg < 3) { AI.lr = null; AI.lrN = n; return null; }
+  const D = AI.ex[0].emb.length, w = new Float32Array(D), cb = new Float32Array(AI_CATS.length); let b = 0;
+  const lam = 1e-3, epochs = Math.min(400, Math.max(80, Math.round(60000 / n)));
+  for (let ep = 0; ep < epochs; ep++) {
+    const lr = 0.5 / (1 + ep * 0.02);
+    const gw = new Float32Array(D), gc = new Float32Array(AI_CATS.length); let gb = 0, W = 0;
+    for (const e of AI.ex) {
+      const c = Math.max(0, AI_CATS.indexOf(e.cat));
+      const z = aiDot(w, e.emb) * 8 + b + cb[c]; const p = 1 / (1 + Math.exp(-z));
+      let wt = e.label === 1 ? n / (2 * pos) : n / (2 * neg);                     // class balance
+      if (e.ai_pred != null && (e.ai_pred >= 0.5) !== (e.label === 1)) wt *= 2;  // learn harder from past mistakes
+      const g = (p - e.label) * wt; W += wt;
+      for (let i = 0; i < D; i++) gw[i] += g * e.emb[i] * 8;
+      gb += g; gc[c] += g;
+    }
+    for (let i = 0; i < D; i++) w[i] -= lr * (gw[i] / W + lam * w[i]);
+    b -= lr * gb / W; for (let c = 0; c < cb.length; c++) cb[c] -= lr * (gc[c] / W + lam * cb[c]);
+  }
+  AI.lr = { w, b, cb }; AI.lrN = n; return AI.lr;
+}
+function aiLR(emb, cat) { const m = aiTrainLR(); if (!m) return null; const z = aiDot(m.w, emb) * 8 + m.b + m.cb[Math.max(0, AI_CATS.indexOf(cat))]; return 1 / (1 + Math.exp(-z)); }
+function aiKNN(emb, cat, skipPath) {
+  const sims = AI.ex.filter(e => e.evidence_path !== skipPath).map(e => ({ e, s: aiDot(emb, e.emb) })).sort((a, b) => b.s - a.s).slice(0, 7);
+  if (!sims.length) return null;
+  let wa = 0, wt = 0; for (const { e, s } of sims) { const w = Math.exp(s * 20) * (e.cat === cat ? 2 : 1); wt += w; wa += w * e.label; }
+  return { p: wa / wt, near: sims };
+}
+function aiAccuracy() {   // leave-one-out estimate with the k-NN part (fast, honest)
+  if (AI.acc != null) return AI.acc;
+  if (AI.ex.length < 8) return (AI.acc = -1);
+  let ok = 0; for (const e of AI.ex) { const k = aiKNN(e.emb, e.cat, e.evidence_path); if (k && (k.p >= 0.5) === (e.label === 1)) ok++; }
+  return (AI.acc = ok / AI.ex.length);
+}
+
+// ---- prediction for one submission
+async function aiPredict(s, onProgress) {
+  await aiLoadExamples();
+  const m = await aiModel(onProgress);
+  const url = await aiPhotoUrl(s.evidence_path);
+  const emb = AI.emb[s.evidence_path] || (AI.emb[s.evidence_path] = await m.image(url));
+  const cat = actInfo(s.activity_id)[1];
+  const bank = await aiTextBank(m);
+  const target = AI_LABELS[cat] || AI_GENERIC, labels = target.concat(AI_OTHER.map(o => o[0]));
+  const logits = labels.map(l => aiDot(emb, bank[l]) * 100), mx = Math.max(...logits);
+  const ex = logits.map(x => Math.exp(x - mx)), sum = ex.reduce((a, b) => a + b, 0);
+  const probs = ex.map(x => x / sum);
+  const prior = probs.slice(0, target.length).reduce((a, b) => a + b, 0);
+  const topI = probs.indexOf(Math.max(...probs)), other = topI >= target.length ? AI_OTHER[topI - target.length] : null;
+  const knn = aiKNN(emb, cat, s.evidence_path), lr = aiLR(emb, cat);
+  const nCat = AI.ex.filter(e => e.cat === cat).length, n = AI.ex.length;
+  const learned = knn ? (lr != null ? 0.5 * knn.p + 0.5 * lr : knn.p) : null;
+  const wl = learned == null ? 0 : (n + 2 * nCat) / (n + 2 * nCat + 24);
+  const p = learned == null ? prior : (1 - wl) * prior + wl * learned;
+  // duplicates: any stored example or any photo analysed in this session (other submissions)
+  let dup = null;
+  for (const e of AI.ex) if (e.evidence_path !== s.evidence_path) { const sim = aiDot(emb, e.emb); if (sim > 0.955 && (!dup || sim > dup.sim)) dup = { sim, user_id: e.user_id, activity_id: e.activity_id }; }
+  for (const [path, e2] of Object.entries(AI.emb)) if (path !== s.evidence_path) { const sim = aiDot(emb, e2); if (sim > 0.955 && (!dup || sim > dup.sim)) { const o = S.subs.find(x => x.evidence_path === path); dup = { sim, user_id: o && o.user_id, activity_id: o && o.activity_id }; } }
+  const near = knn ? knn.near.slice(0, 3).map(({ e, s: sim }) => ({ label: e.label, sim })) : [];
+  return { p: dup ? Math.min(p, 0.15) : p, prior, learned, wl, other: other && probs[topI] > 0.35 ? [other[1], probs[topI]] : null, dup, near, n, nCat, cat, emb };
+}
+async function aiPhotoUrl(path) {
+  if (!S.img[path]) { const { data, error } = await sb.storage.from("evidence").createSignedUrl(path, 3600); if (error) throw error; S.img[path] = data.signedUrl; }
+  return S.img[path];
+}
+function aiResultHtml(r) {
+  const lvl = r.p >= 0.65 ? "y" : r.p >= 0.35 ? "m" : "x";
+  const verdict = r.dup ? "✕ พบรูปซ้ำหรือคล้ายมากกับหลักฐานอื่น" : { y: "✓ น่าจะอนุมัติ", m: "? ไม่แน่ชัด ควรดูรูปเอง", x: "✕ น่าจะไม่อนุมัติ" }[lvl];
+  const who = r.dup && r.dup.user_id ? (S.byId[r.dup.user_id] || {}).display_name : "";
+  const nearTxt = r.near.length ? "รูปที่คล้ายที่สุดที่ครูเคยตัดสิน: " + r.near.map(x => (x.label ? "อนุมัติ" : "ไม่อนุมัติ") + " " + Math.round(x.sim * 100) + "%").join(" • ") : "";
+  return [lvl, `<b>AI: ${verdict}</b> <span class="rv-m">โอกาสอนุมัติ ${Math.round(r.p * 100)}%</span>` +
+    (r.dup ? `<div class="rv-m">คล้าย ${Math.round(r.dup.sim * 100)}% กับหลักฐานของ ${esc(who || "นักเรียนคนอื่น")} ${r.dup.activity_id ? "(" + esc(actInfo(r.dup.activity_id)[0]) + ")" : ""}</div>` : "") +
+    (r.other ? `<div class="rv-m">ภาพดูคล้าย: ${esc(r.other[0])} (${Math.round(r.other[1] * 100)}%)</div>` : "") +
+    `<div class="rv-m">เข้ากับ "${esc(r.cat)}" ${Math.round(r.prior * 100)}%` + (r.learned != null ? ` • จากที่ครูสอน ${Math.round(r.learned * 100)}% (น้ำหนัก ${Math.round(r.wl * 100)}%)` : " • ยังไม่มีตัวอย่างให้เรียน") + `</div>` +
+    (nearTxt ? `<div class="rv-m">${nearTxt}</div>` : "")];
+}
+async function aiCheck(key, btn) {
+  const s = S.subs.find(x => x.user_id + "|" + x.activity_id === key); if (!s || !s.evidence_path) return;
+  const box = btn.closest(".rv-b").querySelector(".aiv");
+  btn.disabled = true; box.hidden = false; box.className = "aiv";
+  box.textContent = _ai || window.AI_STUB ? "AI กำลังวิเคราะห์รูป..." : "กำลังโหลดโมเดล AI ครั้งแรก (ประมาณ 90 MB แล้วจะจำไว้ในเบราว์เซอร์)...";
+  try {
+    const r = await aiPredict(s, pct => { box.textContent = `กำลังโหลดโมเดล AI ครั้งแรก ${pct}%`; });
+    const [lvl, html] = aiResultHtml(r);
+    AI.res[key] = { lvl, html, p: r.p };
+    box.className = "aiv " + lvl; box.innerHTML = html;
+  } catch (e) {
+    console.warn("AI check failed", e);
+    box.className = "aiv x"; box.textContent = "ตรวจด้วย AI ไม่สำเร็จ (ต้องต่ออินเทอร์เน็ตตอนโหลดโมเดลครั้งแรก) — ตรวจรูปเองได้ตามปกติ";
+  }
+  btn.disabled = false; aiStatusUpdate();
+}
+// learn from one teacher decision (called after approve / reject succeeds)
+async function aiLearn(s, force = false) {
+  if (!s || !s.evidence_path || !(s.status === "approved" || s.status === "rejected")) return;
+  // an approve/reject click never starts the 90 MB model download; "สอน AI จากประวัติ" learns it later
+  if (!force && !(_ai || window.AI_STUB)) return;
+  AI.queue.push(s); if (AI.busy) return; AI.busy = true;
+  try {
+  while (AI.queue.length) {
+    const x = AI.queue.shift();
+    try {
+      await aiLoadExamples();
+      const m = await aiModel();
+      const emb = AI.emb[x.evidence_path] || (AI.emb[x.evidence_path] = await m.image(await aiPhotoUrl(x.evidence_path)));
+      const key = x.user_id + "|" + x.activity_id;
+      await aiSaveExample({ evidence_path: x.evidence_path, user_id: x.user_id, activity_id: x.activity_id, cat: actInfo(x.activity_id)[1],
+        label: x.status === "approved" ? 1 : 0, emb, ai_pred: AI.res[key] ? AI.res[key].p : null });
+      AI.status = "";
+    } catch (e) { console.warn("AI learn failed", e); AI.status = "AI ยังเรียนรู้ไม่ได้ (โหลดโมเดลไม่สำเร็จ)"; }
+    aiStatusUpdate();
+  }
+  } finally { AI.busy = false; AI.queue = []; }
+}
+async function aiBackfill(btn) {
+  btn.disabled = true;
+  await aiLoadExamples();
+  const have = new Set(AI.ex.map(e => e.evidence_path));
+  const todo = S.subs.filter(s => s.evidence_path && (s.status === "approved" || s.status === "rejected") && !have.has(s.evidence_path));
+  if (!todo.length) { toast("AI เรียนรู้จากประวัติครบแล้ว"); btn.disabled = false; return; }
+  let i = 0;
+  for (const s of todo) { i++; btn.textContent = `🧠 กำลังสอน AI ${i}/${todo.length}...`; await aiLearn(s, true); if (AI.status) break; }
+  btn.textContent = "🧠 สอน AI จากประวัติทั้งหมด"; btn.disabled = false;
+  toast(AI.status ? AI.status : `AI เรียนรู้เพิ่ม ${todo.length} รูปแล้ว`, AI.status ? "err" : undefined);
+  aiAutoCheck();
+}
+// check every visible pending card automatically once the model is ready
+async function aiAutoCheck() {
+  if (!(_ai || window.AI_STUB) || S.page !== "reviews") return;
+  for (const b of [...document.querySelectorAll('[data-a="aiCheck"]')]) {
+    const key = b.dataset.id; if (AI.res[key] || !b.isConnected) continue;
+    await aiCheck(key, b);
+  }
+}
+function aiStatusHtml() {
+  const pos = AI.ex.filter(e => e.label === 1).length, neg = AI.ex.length - pos;
+  const acc = AI.loaded ? aiAccuracy() : -1;
+  return `🧠 AI เรียนรู้แล้ว <b>${AI.loaded ? AI.ex.length : "–"}</b> รูป (อนุมัติ ${pos} • ไม่อนุมัติ ${neg})` +
+    (acc >= 0 ? ` • ความแม่นยำโดยประมาณ <b>${Math.round(acc * 100)}%</b>` : AI.loaded ? " • ต้องมีอย่างน้อย 8 รูปจึงวัดความแม่นยำได้" : "") +
+    (AI.shared === false ? ` <span class="rv-m">• ยังไม่ได้รัน ai_learning.sql: AI จำได้เฉพาะเบราว์เซอร์นี้</span>` : "") +
+    (AI.status ? ` <span class="rv-m">• ${esc(AI.status)}</span>` : "");
+}
+function aiStatusUpdate() { const el = document.querySelector("#aiStatus"); if (el) el.innerHTML = aiStatusHtml(); }
+
+async function loadImages() {
+  for (const el of document.querySelectorAll(".rv-img[data-path]")) {
+    const path = el.dataset.path;
+    if (!S.img[path]) {
+      const { data, error } = await sb.storage.from("evidence").createSignedUrl(path, 3600);
+      S.img[path] = error ? "x" : data.signedUrl;
+    }
+    if (!el.isConnected) continue;
+    if (S.img[path] === "x") { el.textContent = "โหลดรูปไม่ได้"; el.classList.add("none"); delete el.dataset.path; }
+    else { el.style.backgroundImage = `url("${S.img[path]}")`; el.innerHTML = ""; }
+  }
+}
+async function review(key, status, reason = "") {
+  const [uid, aid] = key.split("|");
+  const { data, error } = await sb.from("activity_submissions").update({ status, reject_reason: reason })
+    .eq("user_id", uid).eq("activity_id", aid).select();
+  if (error) { toast("บันทึกไม่สำเร็จ: " + thErr(error), "err"); return false; }
+  if (!data || !data.length) { toast("บันทึกไม่สำเร็จ: บัญชีนี้ไม่มีสิทธิ์แก้ไข", "err"); return false; }
+  const i = S.subs.findIndex(s => s.user_id === uid && s.activity_id === aid);
+  if (i >= 0) S.subs[i] = data[0];
+  aiLearn(data[0]);                       // the AI learns from this decision in the background
+  buildStats();
+  const p = S.byId[uid] || {};
+  toast(status === "approved" ? `อนุมัติแล้ว: ${p.display_name || ""} — นักเรียนจะได้รับรางวัลเมื่อเปิดเกมครั้งถัดไป` : `บันทึกไม่อนุมัติแล้ว: ${p.display_name || ""}`);
+  render();
+  return true;
+}
+function rejectDialog(key) {
+  const [uid, aid] = key.split("|"); const p = S.byId[uid] || {};
+  openModal(`<h2>ไม่อนุมัติหลักฐาน</h2><p class="rv-m" style="margin:0 0 10px">${esc(p.display_name || "")} • ${esc(actInfo(aid)[0])}</p>
+    <label class="kpi-l" for="rr">เหตุผล (นักเรียนจะเห็นข้อความนี้ในเกม และส่งรูปใหม่ได้)</label>
+    <div class="quick">${REJECT_REASONS.map(r => `<button type="button" data-qr="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+    <textarea id="rr" placeholder="พิมพ์เหตุผล..."></textarea>
+    <div class="row-end"><button data-close>ยกเลิก</button><button class="danger" id="rrGo">ยืนยันไม่อนุมัติ</button></div>`);
+  $("#rrGo").onclick = async () => {
+    const r = $("#rr").value.trim();
+    if (!r) { $("#rr").focus(); toast("กรุณาใส่เหตุผล", "err"); return; }
+    $("#rrGo").disabled = true;
+    if (await review(key, "rejected", r)) closeLayer(); else $("#rrGo").disabled = false;
+  };
+}
+
+VIEWS.students = {
+  head() {
+    return `<div class="filters"><input type="search" id="sq" placeholder="ค้นหาชื่อ รหัสนักศึกษา หรืออีเมล" value="${esc(S.sf.q)}">
+      <select id="scls">${classOptions(S.sf.cls)}</select>
+      <select id="ssort">${[["score", "เรียงตามคะแนน"], ["name", "เรียงตามชื่อ"], ["recent", "ใช้งานล่าสุด"], ["lessons", "บทเรียนที่ผ่าน"]].map(([v, t]) =>
+        `<option value="${v}" ${S.sf.sort === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <button class="sm" data-csv="students">ส่งออก CSV</button></div>`;
+  },
+  body() {
+    const list = filteredStudents();
+    if (!list.length) return `<div class="card empty">${students().length ? "ไม่พบนักเรียนตามเงื่อนไข" : "ยังไม่มีนักเรียนสมัครในเกม"}</div>`;
+    return `<div class="card flush"><div class="tblwrap"><table><thead><tr><th>ชื่อ</th><th>รหัส</th><th>ห้อง</th><th>ทีม</th><th class="num">เลเวล</th>
+      <th class="num">คะแนน</th><th>บทเรียน</th><th class="num">มินิเกม</th><th class="num">กิจกรรม</th><th>ใช้งานล่าสุด</th></tr></thead><tbody>
+      ${list.map(p => { const x = stat(p.id); return `<tr class="click" data-stu="${p.id}">
+        <td><b>${esc(p.display_name)}</b><div class="rv-m">${esc(emailOf(p.id))}</div></td><td>${esc(p.student_id || "–")}</td><td>${esc(p.class_name || "–")}</td>
+        <td>${esc(TEAMS[p.team] || "–")}</td><td class="num">${p.level || 1}</td><td class="num"><b>${num(p.green_score)}</b></td>
+        <td><span class="bar-mini"><i style="width:${pct(x.lessons, LESSONS.length)}%"></i></span>${x.lessons}/${LESSONS.length}</td>
+        <td class="num">${x.cleared}/${MISSIONS.length}</td><td class="num">${x.approved}${x.submitted ? ` <span class="chip" style="background:color-mix(in srgb,var(--warn) 20%,transparent)">รอ ${x.submitted}</span>` : ""}</td>
+        <td class="rv-m">${ago(p.updated_at)}</td></tr>`; }).join("")}
+      </tbody></table></div></div><p class="rv-m">ทั้งหมด ${list.length} คน • กดที่แถวเพื่อดูรายละเอียด</p>`;
+  } };
+function filteredStudents() {
+  const q = S.sf.q.toLowerCase();
+  const list = students().filter(p => (!S.sf.cls || p.class_name === S.sf.cls) &&
+    (!q || [p.display_name, p.student_id, emailOf(p.id)].some(v => String(v || "").toLowerCase().includes(q))));
+  const k = S.sf.sort;
+  list.sort((a, b) => k === "name" ? String(a.display_name).localeCompare(String(b.display_name), "th")
+    : k === "recent" ? String(b.updated_at).localeCompare(String(a.updated_at))
+    : k === "lessons" ? stat(b.id).lessons - stat(a.id).lessons || (b.green_score || 0) - (a.green_score || 0)
+    : (b.green_score || 0) - (a.green_score || 0));
+  return list;
+}
+
+VIEWS.classes = {
+  head() { return `<div class="filters"><span class="rv-m" style="flex:1">สรุปตามห้องเรียน (เฉพาะห้องที่มีนักเรียน)</span><button class="sm" data-csv="classes">ส่งออก CSV</button></div>`; },
+  body() {
+    const rows = classRows();
+    if (!rows.length) return `<div class="card empty">ยังไม่มีนักเรียน</div>`;
+    return `<div class="card flush"><div class="tblwrap"><table><thead><tr><th>ห้อง</th><th class="num">นักเรียน</th><th class="num">ใช้งาน 7 วัน</th>
+      <th class="num">คะแนนเฉลี่ย</th><th class="num">เลเวลเฉลี่ย</th><th>เรียนครบทุกบท</th><th class="num">กิจกรรมที่อนุมัติ</th><th class="num">รอตรวจ</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-cls="${esc(r.c)}"><td><b>${esc(r.c)}</b></td><td class="num">${r.n}</td><td class="num">${r.active}</td>
+        <td class="num"><b>${num(r.avg)}</b></td><td class="num">${r.lvl}</td>
+        <td><span class="bar-mini"><i style="width:${pct(r.done, r.n)}%"></i></span>${r.done} คน (${pct(r.done, r.n)}%)</td>
+        <td class="num">${r.approved}</td><td class="num">${r.waiting || "–"}</td></tr>`).join("")}
+      </tbody></table></div></div><p class="rv-m">กดที่ห้องเพื่อดูรายชื่อนักเรียน</p>`;
+  } };
+function classRows() {
+  const st = students();
+  return [...classList(), ""].map(c => {
+    const m = st.filter(p => (p.class_name || "") === c); if (!m.length) return null;
+    const ids = new Set(m.map(p => p.id));
+    const sum = f => m.reduce((a, p) => a + (Number(p[f]) || 0), 0);
+    return { c: c || "ไม่ระบุห้อง", n: m.length, active: m.filter(p => p.updated_at && Date.now() - new Date(p.updated_at) < 7 * 864e5).length,
+      avg: Math.round(sum("green_score") / m.length), lvl: (sum("level") / m.length).toFixed(1),
+      done: m.filter(p => stat(p.id).lessons >= LESSONS.length).length,
+      approved: S.subs.filter(s => ids.has(s.user_id) && s.status === "approved").length,
+      waiting: S.subs.filter(s => ids.has(s.user_id) && s.status === "submitted").length };
+  }).filter(Boolean).sort((a, b) => b.avg - a.avg);
+}
+
+VIEWS.certs = {
+  head() {
+    return `<div class="filters"><input type="search" id="cq" placeholder="ค้นหาชื่อ เลขที่ หรือหัวข้อ" value="${esc(S.cf.q)}">
+      <select id="ckind"><option value="">ทุกประเภท</option><option value="learning" ${S.cf.kind === "learning" ? "selected" : ""}>การเรียนรู้</option>
+      <option value="activity" ${S.cf.kind === "activity" ? "selected" : ""}>กิจกรรม</option></select>
+      <button class="sm" data-csv="certs">ส่งออก CSV</button></div>`;
+  },
+  body() {
+    const list = filteredCerts();
+    if (!list.length) return `<div class="card empty">ยังไม่มีเกียรติบัตร</div>`;
+    return `<div class="card flush"><div class="tblwrap"><table><thead><tr><th>เลขที่</th><th>ผู้ได้รับ</th><th>ห้อง</th><th>หัวข้อ</th><th>ประเภท</th><th class="num">คะแนน</th><th>วันที่ออก</th></tr></thead><tbody>
+      ${list.map(c => { const p = S.byId[c.user_id] || {}; return `<tr class="click" data-stu="${c.user_id}"><td><code>${esc(c.cert_no)}</code></td><td>${esc(c.holder_name)}</td>
+        <td>${esc(p.class_name || "–")}</td><td>${esc(c.title)}</td><td>${c.kind === "learning" ? "การเรียนรู้" : "กิจกรรม"}</td>
+        <td class="num">${c.total ? `${c.score}/${c.total}` : c.score != null ? `+${c.score} GP` : "–"}</td><td>${thDate(c.issued_on)}</td></tr>`; }).join("")}
+      </tbody></table></div></div><p class="rv-m">ทั้งหมด ${list.length} ฉบับ</p>`;
+  } };
+function filteredCerts() {
+  const q = S.cf.q.toLowerCase();
+  return S.certs.filter(c => (!S.cf.kind || c.kind === S.cf.kind) && (!q || [c.cert_no, c.holder_name, c.title].some(v => String(v || "").toLowerCase().includes(q))))
+    .sort((a, b) => String(b.issued_on).localeCompare(String(a.issued_on)));
+}
+
+VIEWS.staff = { body() {
+  const staff = S.profiles.filter(p => p.role === "staff");
+  const warn = S.usersOk ? "" : `<div class="note"><b>ยังไม่ได้ติดตั้งสิทธิ์ส่วนเสริม</b> — ไปที่ Supabase → SQL Editor แล้วรันไฟล์ <code>supabase/admin.sql</code>
+    เพื่อให้หน้านี้แสดงอีเมลและเพิ่มครูได้</div>`;
+  return warn + `<div class="grid g2">
+    <div class="card"><h2>ครูที่มีสิทธิ์เข้าระบบหลังบ้าน</h2>
+      ${staff.map(p => `<div style="display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)">
+        <div class="avatar" style="width:38px;height:38px;font-size:16px;border-radius:12px">${esc(String(p.display_name || "?").slice(0, 1))}</div>
+        <div style="flex:1;min-width:0"><b>${esc(p.display_name)}</b>${p.id === S.me.id ? ' <span class="chip">คุณ</span>' : ""}<div class="rv-m">${esc(emailOf(p.id) || "–")}</div></div>
+        ${p.id !== S.me.id ? `<button class="sm danger" data-unstaff="${p.id}">ถอนสิทธิ์</button>` : ""}</div>`).join("")}</div>
+    <div class="card"><h2>เพิ่มครู</h2>
+      <p class="rv-m" style="margin-top:0">ให้ครูสมัครบัญชีในเกมก่อน แล้วใส่อีเมลของบัญชีนั้นที่นี่</p>
+      <div class="filters"><input type="email" id="newStaff" placeholder="teacher@svc.ac.th" style="flex:1"><button class="primary" id="addStaff" ${S.usersOk ? "" : "disabled"}>ให้สิทธิ์ครู</button></div>
+      <p class="rv-m">บัญชีครูจะไม่แสดงในอันดับคะแนนของนักเรียน</p></div></div>`;
+} };
+async function setRole(id, role) {
+  const { data, error } = await sb.from("profiles").update({ role }).eq("id", id).select();
+  if (error || !data || !data.length || data[0].role !== role) {
+    toast("เปลี่ยนสิทธิ์ไม่สำเร็จ" + (error ? ": " + thErr(error) : " — ตรวจว่ารัน supabase/admin.sql แล้ว"), "err"); return false;
+  }
+  S.byId[id].role = role; S.profiles = S.profiles.map(p => p.id === id ? { ...p, role } : p); buildStats(); render(); return true;
+}
+
+// ================================================================ staff features
+const fmt1 = v => Number(v || 0).toLocaleString("th-TH", { maximumFractionDigits: 1 });
+const rdChip = s => { const x = RD_STATUS[s] || { t: s, c: "var(--neutral)" }; return `<span class="st"><i style="background:${x.c}"></i>${esc(x.t)}</span>`; };
+const stuLabel = p => `${p.display_name}${p.student_id ? " (" + p.student_id + ")" : ""} • ${p.class_name || "ไม่ระบุห้อง"}`;
+function needFeat() { return S.featOk ? "" : featNote(); }
+function loadAsset(tag, attrs) {
+  return new Promise((ok, bad) => {
+    const key = attrs.src || attrs.href;
+    if (document.querySelector(`[data-asset="${key}"]`)) return ok();
+    const el = document.createElement(tag); Object.assign(el, attrs); el.dataset.asset = key;
+    el.onload = ok; el.onerror = () => bad(new Error("โหลดไลบรารีไม่สำเร็จ")); document.head.appendChild(el);
+  });
+}
+
+// ---------------------------------------------------------------- 1, 7  activities + location + participants
+VIEWS.acts = {
+  head() {
+    return needFeat() + `<div class="filters"><input type="search" id="aq" placeholder="ค้นหาชื่อกิจกรรมหรือสถานที่" value="${esc(S.af.q)}">
+      <select id="ashow">${[["active", "กำลังเปิด"], ["hidden", "ซ่อนแล้ว"], ["all", "ทั้งหมด"]].map(([v, t]) => `<option value="${v}" ${S.af.show === v ? "selected" : ""}>${t}</option>`).join("")}</select>
+      <button class="primary" data-a="actNew" ${S.featOk ? "" : "disabled"}>+ เพิ่มกิจกรรม</button></div>`;
+  },
+  body() {
+    const q = S.af.q.toLowerCase();
+    const list = S.acts.filter(a => (S.af.show === "all" || (S.af.show === "active") === (a.active !== false)) &&
+      (!q || [a.name, a.place, a.cat].some(v => String(v || "").toLowerCase().includes(q))));
+    if (!list.length) return `<div class="card empty">${S.acts.length ? "ไม่พบกิจกรรมตามเงื่อนไข" : "ยังไม่มีกิจกรรม"}</div>`;
+    return `<div class="act-list">${list.map(a => {
+      const rs = S.subs.filter(s => s.activity_id === a.id);
+      const c = k => rs.filter(s => s.status === k).length;
+      const imp = [a.waste_kg > 0 && `ขยะ ${fmt1(a.waste_kg)} กก./คน`, a.trees > 0 && `ต้นไม้ ${a.trees} ต้น/คน`, a.kwh > 0 && `ไฟ ${fmt1(a.kwh)} kWh/คน`, a.water_l > 0 && `น้ำ ${fmt1(a.water_l)} ล./คน`].filter(Boolean);
+      return `<article class="card act ${a.active === false ? "off" : ""}">
+        <div class="act-top"><div style="flex:1;min-width:0">
+          <div class="rv-n">${esc(a.name)}</div>
+          <div class="rv-m">${thDate(a.date)}${a.time ? " • " + esc(a.time) : ""}</div></div>
+          <div class="chips"><span class="chip">${esc(a.cat)}</span><span class="chip">+${a.gp} GP</span>${a.greenweek ? '<span class="chip">Green Week</span>' : ""}${a.active === false ? '<span class="chip">ซ่อนอยู่</span>' : ""}</div></div>
+        <div class="rv-m">📍 ${esc(a.place || "ยังไม่ระบุสถานที่")} ${a.lat != null ? `<a href="https://www.google.com/maps?q=${a.lat},${a.lng}" target="_blank" rel="noopener">เปิดแผนที่</a>` : '<span style="color:var(--warn-t)">• ยังไม่ปักหมุด</span>'}</div>
+        <div class="act-seat" data-tip="${esc(`ผู้เข้าร่วม ${rs.length} คน\nลงทะเบียน ${c("registered")} • รอตรวจ ${c("submitted")}\nอนุมัติ ${c("approved")} • ไม่อนุมัติ ${c("rejected")}`)}">
+          <span>ผู้เข้าร่วม <b>${rs.length}</b>${a.seats ? " / " + a.seats + " ที่นั่ง" : ""}</span>
+          <span class="bar-mini" style="width:120px"><i style="width:${a.seats ? Math.min(100, pct(rs.length, a.seats)) : 0}%"></i></span>
+          <span class="rv-m">อนุมัติ ${c("approved")} • รอตรวจ ${c("submitted")}</span></div>
+        ${imp.length ? `<div class="rv-m">ผลลัพธ์: ${imp.join(" • ")}</div>` : ""}
+        <div class="rv-act"><button class="sm" data-a="actPeople" data-id="${esc(a.id)}">ผู้เข้าร่วม (${rs.length})</button>
+          <button class="sm" data-a="actEdit" data-id="${esc(a.id)}">แก้ไข / สถานที่</button>
+          <button class="sm ghost" data-a="actToggle" data-id="${esc(a.id)}">${a.active === false ? "แสดงในเกม" : "ซ่อนจากเกม"}</button></div>
+      </article>`; }).join("")}</div>`;
+  } };
+function actForm(id) {
+  const a = id ? S.actMap[id] : { id: "", name: "", cat: ACT_CATS[0], date: new Date().toISOString().slice(0, 10), time: "", place: "", lat: null, lng: null,
+    gp: 50, hours: 2, seats: 50, waste_kg: 0, trees: 0, kwh: 0, water_l: 0, seed: "", description: "", greenweek: false, active: true };
+  const f = (k, label, type = "text", extra = "") => `<div class="field"><label for="f_${k}">${label}</label><input id="f_${k}" type="${type}" value="${esc(a[k] ?? "")}" ${extra}></div>`;
+  openModal(`<button class="x ghost" data-close aria-label="ปิด" style="float:right">✕</button><h2>${id ? "แก้ไขกิจกรรม" : "เพิ่มกิจกรรมใหม่"}</h2>
+    <div class="form2">
+      <div class="field span2"><label for="f_name">ชื่อกิจกรรม *</label><input id="f_name" value="${esc(a.name)}" placeholder="เช่น เก็บขยะรอบสระน้ำวิทยาลัย"></div>
+      <div class="field"><label for="f_cat">ประเภท</label><select id="f_cat">${ACT_CATS.map(c => `<option ${c === a.cat ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+      ${f("date", "วันที่ *", "date")}
+      ${f("time", "เวลา", "text", 'placeholder="08:30-11:30 น."')}
+      ${f("seats", "จำนวนที่นั่ง", "number", 'min="0"')}
+      <div class="field span2"><label for="f_place">สถานที่ *</label><input id="f_place" value="${esc(a.place)}" placeholder="เช่น ลานกิจกรรมหน้าอาคาร 1"></div>
+      <div class="field span2"><label>ปักหมุดสถานที่ (คลิกบนแผนที่)</label><div id="map" class="map"><div class="empty">กำลังโหลดแผนที่...</div></div>
+        <div class="filters" style="margin:8px 0 0"><input id="f_lat" type="number" step="any" placeholder="ละติจูด" value="${a.lat ?? ""}"><input id="f_lng" type="number" step="any" placeholder="ลองจิจูด" value="${a.lng ?? ""}">
+        <button type="button" class="sm" id="mapClear">ล้างหมุด</button></div></div>
+      ${f("gp", "Green Points ที่ได้รับ *", "number", 'min="0"')}
+      ${f("hours", "ชั่วโมงกิจกรรม", "number", 'min="0"')}
+      <div class="field span2"><label>ผลลัพธ์ต่อผู้เข้าร่วม 1 คน (ใช้คำนวณสถิติ)</label>
+        <div class="form4">${[["waste_kg", "ขยะ (กก.)"], ["trees", "ต้นไม้ (ต้น)"], ["kwh", "ไฟฟ้า (kWh)"], ["water_l", "น้ำ (ลิตร)"]].map(([k, t]) =>
+          `<div><span class="rv-m">${t}</span><input id="f_${k}" type="number" min="0" step="any" value="${a[k] ?? 0}"></div>`).join("")}</div></div>
+      <div class="field"><label for="f_seed">ของรางวัลในเกม</label><select id="f_seed">${SEEDS.map(([v, t]) => `<option value="${v}" ${v === (a.seed || "") ? "selected" : ""}>${t}</option>`).join("")}</select></div>
+      <div class="field"><label>การแสดงผล</label><label class="chk"><input type="checkbox" id="f_active" ${a.active !== false ? "checked" : ""}> แสดงในเกม</label>
+        <label class="chk"><input type="checkbox" id="f_greenweek" ${a.greenweek ? "checked" : ""}> Green Week</label></div>
+      <div class="field span2"><label for="f_description">รายละเอียด</label><textarea id="f_description" placeholder="สิ่งที่ผู้เข้าร่วมต้องทำ และหลักฐานที่ต้องถ่ายรูป">${esc(a.description || "")}</textarea></div>
+    </div>
+    <div class="row-end"><button data-close>ยกเลิก</button><button class="primary" id="actSave">บันทึกกิจกรรม</button></div>`, "wide");
+  setupMap(a);
+  $("#actSave").onclick = async () => {
+    const v = k => $("#f_" + k).value.trim();
+    const n = k => Number($("#f_" + k).value || 0);
+    if (!v("name") || !v("date") || !v("place")) { toast("กรุณากรอกชื่อ วันที่ และสถานที่", "err"); return; }
+    const lat = v("lat"), lng = v("lng");
+    const row = { id: a.id || "act_" + Date.now().toString(36), name: v("name"), cat: v("cat"), date: v("date"), time: v("time"), place: v("place"),
+      lat: lat === "" ? null : Number(lat), lng: lng === "" ? null : Number(lng), gp: Math.max(0, Math.round(n("gp"))), hours: Math.round(n("hours")),
+      seats: Math.round(n("seats")), waste_kg: n("waste_kg"), trees: Math.round(n("trees")), kwh: n("kwh"), water_l: n("water_l"), seed: v("seed"),
+      description: v("description"), greenweek: $("#f_greenweek").checked, active: $("#f_active").checked, updated_at: new Date().toISOString() };
+    $("#actSave").disabled = true;
+    const { data, error } = await sb.from("activities").upsert(row).select();
+    $("#actSave").disabled = false;
+    if (error || !data || !data.length) { toast("บันทึกไม่สำเร็จ" + (error ? ": " + thErr(error) : " — ไม่มีสิทธิ์"), "err"); return; }
+    putAct(data[0]); closeLayer(); render(); toast(a.id ? "บันทึกการแก้ไขแล้ว — เกมจะอัปเดตภายใน 2 นาที" : "เพิ่มกิจกรรมแล้ว — นักเรียนจะเห็นในเกมภายใน 2 นาที");
+  };
+}
+function putAct(row) { S.actMap[row.id] = row; const i = S.acts.findIndex(x => x.id === row.id); if (i >= 0) S.acts[i] = row; else S.acts.push(row); S.acts.sort((a, b) => String(a.date).localeCompare(String(b.date))); }
+async function setupMap(a) {
+  try {
+    await loadAsset("link", { rel: "stylesheet", href: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" });
+    await loadAsset("script", { src: "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" });
+  } catch (e) { const m = $("#map"); if (m) m.innerHTML = `<div class="empty">โหลดแผนที่ไม่ได้ — พิมพ์พิกัดในช่องด้านล่างแทน</div>`; return; }
+  const el = $("#map"); if (!el) return; el.innerHTML = "";
+  const has = a.lat != null && a.lng != null;
+  const map = L.map(el).setView(has ? [a.lat, a.lng] : CAMPUS, has ? 17 : 14);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(map);
+  let mk = has ? L.marker([a.lat, a.lng]).addTo(map) : null;
+  const set = (lat, lng) => { if (mk) mk.setLatLng([lat, lng]); else mk = L.marker([lat, lng]).addTo(map); $("#f_lat").value = lat.toFixed(6); $("#f_lng").value = lng.toFixed(6); };
+  map.on("click", e => set(e.latlng.lat, e.latlng.lng));
+  const fromInputs = () => { const la = parseFloat($("#f_lat").value), ln = parseFloat($("#f_lng").value); if (!isNaN(la) && !isNaN(ln)) { set(la, ln); map.setView([la, ln]); } };
+  $("#f_lat").onchange = fromInputs; $("#f_lng").onchange = fromInputs;
+  $("#mapClear").onclick = () => { if (mk) { map.removeLayer(mk); mk = null; } $("#f_lat").value = ""; $("#f_lng").value = ""; };
+  setTimeout(() => map.invalidateSize(), 120);
+}
+function actPeople(id) {
+  const a = S.actMap[id] || { name: actInfo(id)[0] };
+  const rs = S.subs.filter(s => s.activity_id === id).sort((x, y) => String((S.byId[x.user_id] || {}).class_name).localeCompare(String((S.byId[y.user_id] || {}).class_name), "th"));
+  openModal(`<button class="x ghost" data-close aria-label="ปิด" style="float:right">✕</button><h2>ผู้เข้าร่วม: ${esc(a.name)}</h2>
+    <p class="rv-m" style="margin-top:0">ทั้งหมด ${rs.length} คน${a.seats ? ` จาก ${a.seats} ที่นั่ง` : ""} • อนุมัติ ${rs.filter(s => s.status === "approved").length} คน</p>
+    ${rs.length ? `<div class="tblwrap" style="max-height:55vh"><table><thead><tr><th>ชื่อ</th><th>ห้อง</th><th>สถานะ</th><th>ลงทะเบียน</th></tr></thead><tbody>
+      ${rs.map(s => { const p = S.byId[s.user_id] || {}; return `<tr class="click" data-stu="${s.user_id}"><td>${esc(p.display_name || "–")}</td><td>${esc(p.class_name || "–")}</td><td>${statusChip(s.status)}</td><td>${thDate(s.registered_on)}</td></tr>`; }).join("")}
+    </tbody></table></div>` : `<div class="empty">ยังไม่มีผู้ลงทะเบียน</div>`}
+    <div class="row-end">${rs.length ? `<button data-a="actCsv" data-id="${esc(id)}">ส่งออก CSV</button>` : ""}<button data-close>ปิด</button></div>`, "wide");
+}
+async function actToggle(id) {
+  const a = S.actMap[id]; if (!a) return;
+  const { data, error } = await sb.from("activities").update({ active: a.active === false, updated_at: new Date().toISOString() }).eq("id", id).select();
+  if (error || !data || !data.length) { toast("บันทึกไม่สำเร็จ" + (error ? ": " + thErr(error) : ""), "err"); return; }
+  putAct(data[0]); refreshRes(); toast(data[0].active ? "แสดงกิจกรรมในเกมแล้ว" : "ซ่อนกิจกรรมจากเกมแล้ว (นักเรียนที่ลงทะเบียนไว้ยังเห็น)");
+}
+
+// ---------------------------------------------------------------- 5  rewards + stock
+VIEWS.rewards = {
+  head() { return needFeat() + `<div class="filters"><span class="rv-m" style="flex:1">ของรางวัลจริงที่นักเรียนแลกด้วย Green Points — สต็อกลดอัตโนมัติเมื่อมีการแลก</span>
+    <button class="primary" data-a="rwNew" ${S.featOk ? "" : "disabled"}>+ เพิ่มของรางวัล</button></div>`; },
+  body() {
+    if (!S.rewards.length) return `<div class="card empty">ยังไม่มีของรางวัล</div>`;
+    return `<div class="rw-list">${S.rewards.map(w => {
+      const rs = S.redeems.filter(r => r.reward_id === w.id && r.status !== "cancelled");
+      const low = w.stock <= 5;
+      return `<article class="card rw ${w.active ? "" : "off"}">
+        <div class="rw-top"><div class="rw-ico">${rwIcon(w)}</div><div style="flex:1;min-width:0"><div class="rv-n">${esc(w.name)}</div>
+          <div class="rv-m">${esc(w.description || "")}</div></div></div>
+        <div class="rw-row"><span class="chip">🍃 ${num(w.cost)} GP</span>${w.active ? "" : '<span class="chip">ปิดการแลก</span>'}<span class="rv-m">แลกแล้ว ${rs.length} • รอรับ ${rs.filter(r => r.status === "pending").length}</span></div>
+        <div class="stock"><span>คงเหลือ</span>
+          <button class="sm" data-a="rwStock" data-id="${esc(w.id)}" data-d="-1" aria-label="ลดสต็อก">−</button>
+          <b style="${low ? "color:var(--crit-t)" : ""}">${num(w.stock)}</b>
+          <button class="sm" data-a="rwStock" data-id="${esc(w.id)}" data-d="1" aria-label="เพิ่มสต็อก">+</button>
+          <button class="sm" data-a="rwStock" data-id="${esc(w.id)}" data-d="10">+10</button>
+          ${low ? '<span class="st" style="color:var(--crit-t)"><i style="background:var(--crit)"></i>ใกล้หมด</span>' : ""}</div>
+        <div class="rv-act"><button class="sm" data-a="rwEdit" data-id="${esc(w.id)}">แก้ไข</button>
+          <button class="sm ghost" data-a="rwToggle" data-id="${esc(w.id)}">${w.active ? "ปิดการแลก" : "เปิดการแลก"}</button></div>
+      </article>`; }).join("")}</div>`;
+  } };
+function rwForm(id) {
+  const w = id ? S.rewards.find(x => x.id === id) : { id: "", name: "", icon: "🎁", cost: 50, stock: 20, description: "", sort: S.rewards.length + 1, active: true };
+  const img = { url: w.image_url || "", blob: null, changed: false };
+  openModal(`<h2>${id ? "แก้ไขของรางวัล" : "เพิ่มของรางวัล"}</h2><div class="form2">
+    <div class="field span2"><label>รูปภาพของรางวัล</label>
+      <div class="imgpick"><div class="imgprev" id="w_prev">${img.url ? `<img src="${esc(img.url)}" alt="">` : esc(w.icon || "🎁")}</div>
+        <div style="display:grid;gap:8px"><div class="filters" style="margin:0"><label class="filebtn">เลือกรูปภาพ<input type="file" id="w_file" accept="image/png,image/jpeg,image/webp" hidden></label>
+          <button type="button" class="sm ghost" id="w_clear" ${img.url ? "" : "hidden"}>ลบรูป</button></div>
+          <span class="rv-m">JPG / PNG / WebP • ระบบย่อเหลือ 512 px ให้อัตโนมัติ • ถ้าไม่ใส่รูปจะใช้ไอคอนด้านล่างแทน</span></div></div></div>
+    <div class="field span2"><label for="w_name">ชื่อของรางวัล *</label><input id="w_name" value="${esc(w.name)}" placeholder="เช่น ถุงผ้ารักษ์โลก SVC"></div>
+    <div class="field"><label for="w_icon">ไอคอนสำรอง (อีโมจิ)</label><input id="w_icon" value="${esc(w.icon)}" maxlength="4"></div>
+    <div class="field"><label for="w_cost">ใช้ Green Points *</label><input id="w_cost" type="number" min="1" value="${w.cost}"></div>
+    <div class="field"><label for="w_stock">จำนวนในสต็อก *</label><input id="w_stock" type="number" min="0" value="${w.stock}"></div>
+    <div class="field"><label for="w_sort">ลำดับการแสดง</label><input id="w_sort" type="number" value="${w.sort || 0}"></div>
+    <div class="field span2"><label for="w_desc">รายละเอียด / จุดรับของ</label><input id="w_desc" value="${esc(w.description || "")}" placeholder="เช่น รับได้ที่ห้องกิจกรรม อาคาร 1"></div>
+    <label class="chk span2"><input type="checkbox" id="w_active" ${w.active ? "checked" : ""}> เปิดให้แลกในเกม</label></div>
+    <div class="row-end"><button data-close>ยกเลิก</button><button class="primary" id="rwSave">บันทึก</button></div>`);
+  $("#w_file").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)) { toast("รองรับเฉพาะไฟล์ JPG, PNG หรือ WebP", "err"); return; }
+    try {
+      img.blob = await shrinkImage(f, 512); img.changed = true;
+      $("#w_prev").innerHTML = `<img src="${URL.createObjectURL(img.blob)}" alt="">`; $("#w_clear").hidden = false;
+    } catch (er) { toast("อ่านไฟล์รูปไม่ได้", "err"); }
+  };
+  $("#w_clear").onclick = () => { img.blob = null; img.url = ""; img.changed = true; $("#w_prev").textContent = $("#w_icon").value.trim() || "🎁"; $("#w_clear").hidden = true; $("#w_file").value = ""; };
+  $("#rwSave").onclick = async () => {
+    const name = $("#w_name").value.trim(), cost = Math.round(+$("#w_cost").value), stock = Math.round(+$("#w_stock").value);
+    if (!name || !(cost > 0) || !(stock >= 0)) { toast("กรุณากรอกชื่อ คะแนน (มากกว่า 0) และสต็อก", "err"); return; }
+    const row = { id: w.id || "rw_" + Date.now().toString(36), name, icon: $("#w_icon").value.trim() || "🎁", cost, stock, sort: Math.round(+$("#w_sort").value || 0),
+      description: $("#w_desc").value.trim(), active: $("#w_active").checked, updated_at: new Date().toISOString() };
+    $("#rwSave").disabled = true;
+    if (img.changed) {
+      if (img.blob) {
+        $("#rwSave").innerHTML = '<span class="spin"></span> กำลังอัปโหลดรูป...';
+        const path = `${row.id}/${Date.now()}.jpg`;
+        const up = await sb.storage.from("rewards").upload(path, img.blob, { contentType: "image/jpeg", cacheControl: "31536000" });
+        if (up.error) {
+          $("#rwSave").disabled = false; $("#rwSave").textContent = "บันทึก";
+          toast("อัปโหลดรูปไม่สำเร็จ: " + thErr(up.error) + " — ตรวจว่ารัน supabase/admin.sql ล่าสุดแล้ว", "err"); return;
+        }
+        row.image_url = sb.storage.from("rewards").getPublicUrl(path).data.publicUrl;
+      } else row.image_url = "";
+    }
+    const { data, error } = await sb.from("rewards").upsert(row).select();
+    $("#rwSave").disabled = false; $("#rwSave").textContent = "บันทึก";
+    if (error || !data || !data.length) { toast("บันทึกไม่สำเร็จ" + (error ? ": " + thErr(error) : ""), "err"); return; }
+    putReward(data[0]); closeLayer(); render(); toast("บันทึกของรางวัลแล้ว");
+  };
+}
+// photo or emoji for a reward
+const rwIcon = w => w && w.image_url ? `<img src="${esc(w.image_url)}" alt="" loading="lazy">` : esc((w && w.icon) || "🎁");
+// shrink to max `size` px, white background (for transparent PNGs), JPEG
+async function shrinkImage(file, size) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, size / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(bmp, 0, 0, c.width, c.height);
+  return await new Promise((ok, bad) => c.toBlob(b => b ? ok(b) : bad(new Error("encode")), "image/jpeg", 0.86));
+}
+function putReward(row) { const i = S.rewards.findIndex(x => x.id === row.id); if (i >= 0) S.rewards[i] = row; else S.rewards.push(row); S.rewards.sort((a, b) => (a.sort || 0) - (b.sort || 0)); }
+async function rwUpdate(id, patch, msg) {
+  const { data, error } = await sb.from("rewards").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id).select();
+  if (error || !data || !data.length) { toast("บันทึกไม่สำเร็จ" + (error ? ": " + thErr(error) : ""), "err"); return; }
+  putReward(data[0]); refreshRes(); if (msg) toast(msg);
+}
+
+// ---------------------------------------------------------------- 6  QR code check for reward redemption
+let scanner = null;
+VIEWS.redeem = {
+  head() {
+    return needFeat() + `<div class="grid g2" style="margin-bottom:16px">
+      <div class="card"><h2>สแกน QR Code ของนักเรียน</h2>
+        <p class="rv-m" style="margin-top:0">ให้นักเรียนเปิด ร้านค้า → แลกรางวัลจริง ในเกม แล้วแสดง QR Code • ใช้กล้องมือถือ/โน้ตบุ๊ก หรือเครื่องสแกนบาร์โค้ดได้</p>
+        <div id="reader" class="reader" hidden></div>
+        <div class="filters" style="margin:10px 0 0"><button class="primary" id="scanBtn">📷 เปิดกล้องสแกน</button>
+          <input id="rdCode" placeholder="หรือพิมพ์รหัส เช่น RW-1A2B3C4D" style="flex:1;text-transform:uppercase" autocomplete="off">
+          <button id="rdGo">ตรวจสอบ</button></div></div>
+      <div class="card" id="rdResult"><h2>ผลการตรวจสอบ</h2><div class="empty">สแกนหรือพิมพ์รหัสเพื่อดูรายละเอียดการแลกรางวัล</div></div>
+    </div>
+    <div class="tabs" id="xTabs">${redeemTabs()}</div>
+    <div class="filters"><input type="search" id="xq" placeholder="ค้นหาชื่อนักเรียน รหัส หรือของรางวัล" value="${esc(S.xf.q)}"></div>`;
+  },
+  body() {
+    const q = S.xf.q.toLowerCase();
+    const list = S.redeems.filter(r => r.status === S.xf.tab && (!q || [r.code, r.reward_name, (S.byId[r.user_id] || {}).display_name, (S.byId[r.user_id] || {}).student_id]
+      .some(v => String(v || "").toLowerCase().includes(q))));
+    if (!list.length) return `<div class="card empty">ไม่มีรายการ</div>`;
+    return `<div class="card flush"><div class="tblwrap"><table><thead><tr><th>รหัส</th><th>ของรางวัล</th><th>นักเรียน</th><th>ห้อง</th><th class="num">GP</th><th>แลกเมื่อ</th><th>สถานะ</th><th></th></tr></thead><tbody>
+      ${list.map(r => { const p = S.byId[r.user_id] || {}; return `<tr><td><code>${esc(r.code)}</code></td><td>${esc(r.reward_name)}</td><td>${esc(p.display_name || "–")}</td>
+        <td>${esc(p.class_name || "–")}</td><td class="num">${num(r.cost)}</td><td>${thDT(r.created_at)}</td><td>${rdChip(r.status)}${r.collected_at ? `<div class="rv-m">${thDT(r.collected_at)}</div>` : ""}</td>
+        <td><button class="sm" data-a="rdOpen" data-id="${esc(r.code)}">${r.status === "pending" ? "ส่งมอบ" : "ดู"}</button></td></tr>`; }).join("")}
+    </tbody></table></div></div>`;
+  } };
+function redeemTabs() { return Object.keys(RD_STATUS).map(k => `<button data-a="xTab" data-id="${k}" class="${S.xf.tab === k ? "on" : ""}">${RD_STATUS[k].t}<span class="n">(${S.redeems.filter(r => r.status === k).length})</span></button>`).join(""); }
+function parseCode(text) { const m = String(text || "").toUpperCase().match(/RW-[A-Z0-9-]{4,}/); return m ? m[0] : String(text || "").trim().toUpperCase(); }
+async function lookupCode(raw) {
+  const code = parseCode(raw);
+  const box = $("#rdResult"); if (!box || !code) return;
+  box.innerHTML = `<h2>ผลการตรวจสอบ</h2><div class="empty"><span class="spin"></span> กำลังตรวจสอบ ${esc(code)}</div>`;
+  const { data, error } = await sb.from("redemptions").select("*").eq("code", code).limit(1);
+  if (error) { box.innerHTML = `<h2>ผลการตรวจสอบ</h2><div class="err">ตรวจสอบไม่ได้: ${esc(thErr(error))}</div>`; return; }
+  const r = data && data[0];
+  if (!r) { box.innerHTML = `<h2>ผลการตรวจสอบ</h2><div class="verdict bad">✕ ไม่พบรหัส <code>${esc(code)}</code><div class="rv-m">QR อาจไม่ใช่ของระบบนี้ หรือพิมพ์รหัสผิด — ห้ามส่งมอบของ</div></div>`; return; }
+  const i = S.redeems.findIndex(x => x.code === r.code); if (i >= 0) S.redeems[i] = r; else S.redeems.unshift(r);
+  showRedemption(r);
+}
+function showRedemption(r) {
+  const box = $("#rdResult"); if (!box) return;
+  const p = S.byId[r.user_id] || {}; const w = S.rewards.find(x => x.id === r.reward_id) || {};
+  const v = r.status === "pending" ? `<div class="verdict ok">✓ รหัสถูกต้อง — ส่งมอบของได้</div>`
+    : r.status === "collected" ? `<div class="verdict bad">⚠ รับของไปแล้วเมื่อ ${thDT(r.collected_at)} — ห้ามส่งมอบซ้ำ</div>`
+    : `<div class="verdict bad">✕ รายการนี้ถูกยกเลิกแล้ว — ห้ามส่งมอบของ</div>`;
+  box.innerHTML = `<h2>ผลการตรวจสอบ</h2>${v}
+    <div class="rw-top" style="margin:12px 0"><div class="rw-ico">${rwIcon(w)}</div><div><div class="rv-n">${esc(r.reward_name)}</div><div class="rv-m">รหัส <code>${esc(r.code)}</code> • ${num(r.cost)} GP</div></div></div>
+    <div class="kv"><span>นักเรียน</span><b data-stu="${r.user_id}" style="cursor:pointer">${esc(p.display_name || "ไม่ทราบชื่อ")}</b>
+      <span>ห้อง / รหัส</span><b>${esc(p.class_name || "–")}${p.student_id ? " • " + esc(p.student_id) : ""}</b>
+      <span>แลกเมื่อ</span><b>${thDT(r.created_at)}</b><span>สถานะ</span><b>${rdChip(r.status)}</b></div>
+    ${r.status === "pending" ? `<div class="rv-act"><button class="ok" data-a="rdSet" data-id="${esc(r.code)}" data-st="collected">✓ ยืนยันส่งมอบของแล้ว</button>
+      <button class="danger" data-a="rdSet" data-id="${esc(r.code)}" data-st="cancelled">ยกเลิก (คืนคะแนน)</button></div>` : ""}`;
+}
+async function setRedemption(code, status) {
+  if (status === "cancelled" && !confirm("ยกเลิกการแลกนี้? ของจะกลับเข้าสต็อก และนักเรียนจะได้ Green Points คืนเมื่อเปิดเกม")) return;
+  const { data, error } = await sb.from("redemptions").update({ status }).eq("code", code).select();
+  if (error || !data || !data.length) { toast("บันทึกไม่สำเร็จ" + (error ? ": " + thErr(error) : ""), "err"); return; }
+  const r = data[0]; const i = S.redeems.findIndex(x => x.code === code); if (i >= 0) S.redeems[i] = r;
+  if (status === "cancelled") { const w = S.rewards.find(x => x.id === r.reward_id); if (w) w.stock++; }
+  toast(status === "collected" ? "บันทึกการส่งมอบแล้ว ✓" : "ยกเลิกแล้ว — คืนสต็อก 1 ชิ้น");
+  showRedemption(r); refreshRes(); renderNav(); const xt = $("#xTabs"); if (xt) xt.innerHTML = redeemTabs();
+}
+async function startScan() {
+  const btn = $("#scanBtn");
+  if (scanner) { await stopScan(); return; }
+  btn.disabled = true; btn.textContent = "กำลังเปิดกล้อง...";
+  try {
+    await loadAsset("script", { src: "https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js" });
+    $("#reader").hidden = false;
+    scanner = new Html5Qrcode("reader");
+    await scanner.start({ facingMode: "environment" }, { fps: 10, qrbox: { width: 220, height: 220 } }, async text => { await stopScan(); $("#rdCode").value = parseCode(text); lookupCode(text); });
+    btn.textContent = "ปิดกล้อง";
+  } catch (e) {
+    scanner = null; $("#reader").hidden = true; btn.textContent = "📷 เปิดกล้องสแกน";
+    toast("เปิดกล้องไม่ได้ — อนุญาตการใช้กล้องในเบราว์เซอร์ หรือพิมพ์รหัสแทน", "err");
+  }
+  btn.disabled = false;
+}
+async function stopScan() {
+  if (!scanner) return;
+  try { await scanner.stop(); scanner.clear(); } catch (e) { }
+  scanner = null;
+  const r = $("#reader"); if (r) r.hidden = true;
+  const b = $("#scanBtn"); if (b) b.textContent = "📷 เปิดกล้องสแกน";
+}
+
+// ---------------------------------------------------------------- 2  add / deduct Green Points
+VIEWS.points = {
+  head() {
+    return needFeat() + `<div class="card" style="margin-bottom:16px"><h2>เพิ่มหรือลด Green Points</h2>
+      <p class="rv-m" style="margin-top:0">คะแนนจะถูกปรับในเกมของนักเรียนเมื่อเปิดเกมครั้งถัดไป (หรือภายใน 2 นาทีถ้ากำลังเล่นอยู่) • ทุกรายการถูกบันทึกพร้อมชื่อครู</p>
+      ${adjForm("")}</div>
+    <div class="filters"><input type="search" id="pq" placeholder="ค้นหาชื่อนักเรียนหรือเหตุผล" value="${esc(S.pf.q)}"></div>`;
+  },
+  body() {
+    const q = S.pf.q.toLowerCase();
+    const list = S.adjs.filter(a => !q || [(S.byId[a.user_id] || {}).display_name, a.reason].some(v => String(v || "").toLowerCase().includes(q)));
+    if (!list.length) return `<div class="card empty">ยังไม่มีประวัติการปรับคะแนน</div>`;
+    return `<div class="card flush"><div class="tblwrap"><table><thead><tr><th>วันที่</th><th>นักเรียน</th><th>ห้อง</th><th class="num">คะแนน</th><th>เหตุผล</th><th>โดย</th></tr></thead><tbody>
+      ${list.map(a => { const p = S.byId[a.user_id] || {}; return `<tr class="click" data-stu="${a.user_id}"><td>${thDT(a.created_at)}</td><td>${esc(p.display_name || "–")}</td><td>${esc(p.class_name || "–")}</td>
+        <td class="num"><b style="color:${a.amount > 0 ? "var(--good-t)" : "var(--crit-t)"}">${a.amount > 0 ? "+" : ""}${num(a.amount)}</b></td><td style="white-space:normal">${esc(a.reason)}</td>
+        <td class="rv-m">${esc((S.byId[a.created_by] || {}).display_name || "")}</td></tr>`; }).join("")}
+    </tbody></table></div></div>`;
+  } };
+function adjForm(uid) {
+  const fixed = uid ? `<input type="hidden" id="adjUser" value="${esc(uid)}">` :
+    `<div class="field span2"><label for="adjWho">นักเรียน *</label><input id="adjWho" list="stuList" placeholder="พิมพ์ชื่อ รหัส หรือห้อง แล้วเลือกจากรายการ" autocomplete="off">
+      <datalist id="stuList">${students().map(p => `<option value="${esc(stuLabel(p))}"></option>`).join("")}</datalist></div>`;
+  return `<div class="form2 adj">${fixed}
+    <div class="field"><label>ประเภท</label><div class="seg"><label><input type="radio" name="adjSign" value="1" checked> เพิ่มคะแนน</label><label><input type="radio" name="adjSign" value="-1"> หักคะแนน</label></div></div>
+    <div class="field"><label for="adjAmt">จำนวน Green Points *</label><input id="adjAmt" type="number" min="1" placeholder="เช่น 20"></div>
+    <div class="field span2"><label for="adjWhy">เหตุผล * (นักเรียนเห็นข้อความนี้ในเกม)</label>
+      <div class="quick">${ADJ_REASONS.map(r => `<button type="button" data-a="adjQuick" data-id="${esc(r)}">${esc(r)}</button>`).join("")}</div>
+      <input id="adjWhy" placeholder="พิมพ์เหตุผล"></div>
+    <div class="span2"><button class="primary" data-a="adjSave" ${S.featOk ? "" : "disabled"}>บันทึกการปรับคะแนน</button></div></div>`;
+}
+async function saveAdjustment() {
+  let uid = ($("#adjUser") || {}).value;
+  if (!uid) { const t = ($("#adjWho") || {}).value || ""; const p = students().find(s => stuLabel(s) === t); uid = p && p.id; }
+  const amt = Math.round(+$("#adjAmt").value || 0) * Number(document.querySelector("input[name=adjSign]:checked").value);
+  const reason = $("#adjWhy").value.trim();
+  if (!uid) { toast("กรุณาเลือกนักเรียนจากรายการ", "err"); return; }
+  if (!amt) { toast("กรุณาใส่จำนวนคะแนน", "err"); return; }
+  if (!reason) { toast("กรุณาใส่เหตุผล", "err"); return; }
+  const p = S.byId[uid] || {};
+  if (!confirm(`${amt > 0 ? "เพิ่ม" : "หัก"} ${Math.abs(amt)} Green Points ให้ ${p.display_name}?\nเหตุผล: ${reason}`)) return;
+  const { data, error } = await sb.from("point_adjustments").insert({ user_id: uid, amount: amt, reason, created_by: S.me.id }).select();
+  if (error || !data || !data.length) { toast("บันทึกไม่สำเร็จ" + (error ? ": " + thErr(error) : ""), "err"); return; }
+  S.adjs.unshift(data[0]);
+  toast(`${amt > 0 ? "เพิ่ม" : "หัก"} ${Math.abs(amt)} GP ให้ ${p.display_name} แล้ว`);
+  if (S.page === "points") render(); else openStudent(uid);
+}
+
+// ---------------------------------------------------------------- events for staff features
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-a]"); if (!t) return;
+  const id = t.dataset.id;
+  switch (t.dataset.a) {
+    case "actNew": actForm(""); break;
+    case "actEdit": actForm(id); break;
+    case "actPeople": actPeople(id); break;
+    case "actToggle": t.disabled = true; await actToggle(id); break;
+    case "actCsv": { const a = S.actMap[id] || { name: id };
+      csv("participants_" + id, ["กิจกรรม", "ชื่อ", "รหัสนักศึกษา", "ห้อง", "อีเมล", "สถานะ", "ลงทะเบียน", "ส่งหลักฐาน"],
+        S.subs.filter(s => s.activity_id === id).map(s => { const p = S.byId[s.user_id] || {}; return [a.name, p.display_name, p.student_id, p.class_name, emailOf(s.user_id), (STATUS[s.status] || {}).t || s.status, s.registered_on || "", s.submitted_on || ""]; }));
+      break; }
+    case "rwNew": rwForm(""); break;
+    case "rwEdit": rwForm(id); break;
+    case "rwToggle": { const w = S.rewards.find(x => x.id === id); await rwUpdate(id, { active: !w.active }, w.active ? "ปิดการแลกแล้ว" : "เปิดให้แลกแล้ว"); break; }
+    case "rwStock": { const w = S.rewards.find(x => x.id === id); t.disabled = true; await rwUpdate(id, { stock: Math.max(0, w.stock + Number(t.dataset.d)) }); break; }
+    case "xTab": S.xf.tab = id; render(); break;
+    case "rdOpen": { const r = S.redeems.find(x => x.code === id); showRedemption(r); $("#rdResult").scrollIntoView({ behavior: "smooth", block: "center" }); break; }
+    case "rdSet": t.disabled = true; await setRedemption(id, t.dataset.st); break;
+    case "adjQuick": $("#adjWhy").value = id; break;
+    case "adjSave": t.disabled = true; await saveAdjustment(); t.disabled = false; break;
+    case "aiCheck": await aiCheck(id, t); break;
+    case "aiBackfill": await aiBackfill(t); break;
+    case "aiAll": t.disabled = true; if (!(_ai || window.AI_STUB)) { const b0 = document.querySelector('[data-a="aiCheck"]'); if (b0) await aiCheck(b0.dataset.id, b0); } await aiAutoCheck(); t.disabled = false; break;
+  }
+});
+document.addEventListener("click", e => {
+  if (e.target.id === "scanBtn") startScan();
+  else if (e.target.id === "rdGo") lookupCode($("#rdCode").value);
+});
+document.addEventListener("keydown", e => { if (e.target.id === "rdCode" && e.key === "Enter") lookupCode(e.target.value); });
+document.addEventListener("input", e => {
+  if (e.target.id === "aq") { S.af.q = e.target.value; refreshRes(); }
+  else if (e.target.id === "pq") { S.pf.q = e.target.value; refreshRes(); }
+  else if (e.target.id === "xq") { S.xf.q = e.target.value; refreshRes(); }
+});
+document.addEventListener("change", e => { if (e.target.id === "ashow") { S.af.show = e.target.value; refreshRes(); } });
+
+// ---------------------------------------------------------------- student drawer
+function openStudent(id) {
+  const p = S.byId[id]; if (!p) return;
+  const x = stat(id); const u = S.users[id] || {};
+  const lp = Object.fromEntries(S.lp.filter(r => r.user_id === id).map(r => [r.lesson_id, r]));
+  const mg = S.mg.filter(r => r.user_id === id);
+  const subs = S.subs.filter(s => s.user_id === id);
+  const certs = S.certs.filter(c => c.user_id === id);
+  const lessonRows = LESSONS.map(([lid, t]) => { const r = lp[lid];
+    const st = !r ? `<span class="rv-m">ยังไม่เริ่ม</span>` : r.passed ? `<span class="st" style="color:var(--good-t)"><i style="background:var(--good)"></i>ผ่านแล้ว</span>`
+      : r.watched ? `<span class="st"><i style="background:var(--warn)"></i>ดูวิดีโอแล้ว</span>` : `<span class="st"><i style="background:var(--neutral)"></i>กำลังเรียน</span>`;
+    return `<tr><td>${esc(t)}</td><td>${st}</td><td class="num">${r ? r.best_score + "/10" : "–"}</td><td class="num">${r ? r.attempts : "–"}</td><td>${r && r.passed_on ? thDate(r.passed_on) : "–"}</td></tr>`; }).join("");
+  const gameRows = MISSIONS.map(([mid, t]) => { const rs = mg.filter(r => r.mission_id === mid); if (!rs.length) return "";
+    return rs.sort((a, b) => ["easy", "normal", "hard"].indexOf(a.difficulty) - ["easy", "normal", "hard"].indexOf(b.difficulty)).map(r =>
+      `<tr><td>${esc(t)}</td><td>${DIFF[r.difficulty] || r.difficulty}</td><td class="num">${num(r.best_score)}</td><td>${stars(r.stars)}</td><td class="num">${r.plays}</td></tr>`).join(""); }).join("");
+  openDrawer(`<button class="x ghost" data-close aria-label="ปิด">✕</button>
+    <div class="dh"><div class="avatar">${esc(String(p.display_name || "?").slice(0, 1))}</div>
+      <div><h1>${esc(p.display_name)}</h1><div class="rv-m">${esc(p.class_name || "ไม่ระบุห้อง")}${p.student_id ? " • รหัส " + esc(p.student_id) : ""} • ${esc(TEAMS[p.team] || "")}</div>
+      <div class="rv-m">${esc(u.email || "")}${u.last_sign_in_at ? " • เข้าสู่ระบบล่าสุด " + thDT(u.last_sign_in_at) : ""}</div></div></div>
+    <div class="facts"><div><b>${num(p.green_score)}</b><span>คะแนนสีเขียว</span></div><div><b>${p.level || 1}</b><span>เลเวล (${num(p.total_exp)} EXP)</span></div>
+      <div><b>${num(p.green_points)}</b><span>Green Points</span></div><div><b>${x.lessons}/${LESSONS.length}</b><span>บทเรียนที่ผ่าน</span></div></div>
+    <div class="card flush"><div class="hd" style="padding:14px 18px 0"><h2>ศูนย์การเรียนรู้</h2></div><div class="tblwrap"><table><thead><tr><th>บทเรียน</th><th>สถานะ</th><th class="num">คะแนนสูงสุด</th><th class="num">สอบ (ครั้ง)</th><th>ผ่านเมื่อ</th></tr></thead><tbody>${lessonRows}</tbody></table></div></div>
+    <div class="card flush mt"><div class="hd" style="padding:14px 18px 0"><h2>มินิเกม</h2><span class="sub">ผ่านแล้ว ${x.cleared}/${MISSIONS.length} ภารกิจ</span></div>
+      ${gameRows ? `<div class="tblwrap"><table><thead><tr><th>ภารกิจ</th><th>ระดับ</th><th class="num">คะแนนสูงสุด</th><th>ดาว</th><th class="num">เล่น</th></tr></thead><tbody>${gameRows}</tbody></table></div>` : `<div class="empty">ยังไม่เคยเล่นมินิเกม</div>`}</div>
+    <div class="card flush mt"><div class="hd" style="padding:14px 18px 0"><h2>กิจกรรมจริง</h2></div>
+      ${subs.length ? `<div class="tblwrap"><table><thead><tr><th>กิจกรรม</th><th>สถานะ</th><th>ส่งหลักฐาน</th><th></th></tr></thead><tbody>${subs.map(s => `<tr><td>${esc(actInfo(s.activity_id)[0])}</td>
+        <td>${statusChip(s.status)}${s.status === "rejected" && s.reject_reason ? `<div class="rv-m">${esc(s.reject_reason)}</div>` : ""}</td><td>${thDate(s.submitted_on)}</td>
+        <td>${s.status === "submitted" ? `<button class="sm" data-goreview="${esc(s.user_id)}">ไปตรวจ</button>` : ""}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">ยังไม่ได้ลงทะเบียนกิจกรรม</div>`}</div>
+    <div class="card mt"><div class="hd"><h2>เพิ่ม/ลด Green Points</h2><span class="sub">ปัจจุบัน ${num(p.green_points)} GP (ตามที่เกมซิงก์ล่าสุด)</span></div>
+      ${adjForm(id)}
+      ${S.adjs.filter(a => a.user_id === id).map(a => `<div class="hist"><b style="color:${a.amount > 0 ? "var(--good-t)" : "var(--crit-t)"}">${a.amount > 0 ? "+" : ""}${num(a.amount)}</b>
+        <span>${esc(a.reason)}</span><span class="rv-m">${thDT(a.created_at)}</span></div>`).join("")}</div>
+    <div class="card flush mt"><div class="hd" style="padding:14px 18px 0"><h2>การแลกของรางวัล</h2></div>
+      ${S.redeems.some(r => r.user_id === id) ? `<div class="tblwrap"><table><tbody>${S.redeems.filter(r => r.user_id === id).map(r => `<tr><td><code>${esc(r.code)}</code></td><td>${esc(r.reward_name)}</td>
+        <td>${rdChip(r.status)}</td><td>${thDate(r.created_at)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">ยังไม่เคยแลกของรางวัล</div>`}</div>
+    <div class="card flush mt"><div class="hd" style="padding:14px 18px 0"><h2>เกียรติบัตร</h2></div>
+      ${certs.length ? `<div class="tblwrap"><table><tbody>${certs.map(c => `<tr><td><code>${esc(c.cert_no)}</code></td><td>${esc(c.title)}</td><td>${thDate(c.issued_on)}</td></tr>`).join("")}</tbody></table></div>` : `<div class="empty">ยังไม่มีเกียรติบัตร</div>`}</div>`);
+}
+
+// ---------------------------------------------------------------- layers
+function openDrawer(html) { $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="drawer" role="dialog" aria-modal="true">${html}</div>`; }
+function openModal(html, cls = "") { $("#layer").innerHTML = `<div class="scrim" data-close></div><div class="modal ${cls}" role="dialog" aria-modal="true">${html}</div>`; }
+function closeLayer() { $("#layer").innerHTML = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLayer(); });
+
+// ---------------------------------------------------------------- events
+document.addEventListener("click", async e => {
+  const t = e.target.closest("[data-go],[data-stu],[data-cls],[data-rtab],[data-approve],[data-reject],[data-close],[data-qr],[data-csv],[data-unstaff],[data-goreview],.rv-img[data-path],#addStaff");
+  if (!t) return;
+  const d = t.dataset;
+  if (d.go) { e.preventDefault(); closeLayer(); go(d.go); }
+  else if (d.close !== undefined) closeLayer();
+  else if (d.stu) openStudent(d.stu);
+  else if (d.cls) { S.sf.cls = d.cls === "ไม่ระบุห้อง" ? "" : d.cls; S.sf.q = ""; go("students"); }
+  else if (d.rtab) { S.rf.tab = d.rtab; render(); }
+  else if (d.approve) { t.disabled = true; if (!await review(d.approve, "approved")) t.disabled = false; }
+  else if (d.reject) rejectDialog(d.reject);
+  else if (d.qr) { const r = $("#rr"); r.value = d.qr; r.focus(); }
+  else if (d.goreview) { closeLayer(); S.rf = { tab: "submitted", cls: "", q: (S.byId[d.goreview] || {}).display_name || "" }; go("reviews"); }
+  else if (d.unstaff) {
+    const p = S.byId[d.unstaff];
+    openModal(`<h2>ถอนสิทธิ์ครู?</h2><p>${esc(p.display_name)} จะเข้าระบบหลังบ้านไม่ได้อีก (บัญชีในเกมยังใช้ได้ตามปกติ)</p>
+      <div class="row-end"><button data-close>ยกเลิก</button><button class="danger" id="unGo">ถอนสิทธิ์</button></div>`);
+    $("#unGo").onclick = async () => { if (await setRole(d.unstaff, "student")) { closeLayer(); toast("ถอนสิทธิ์แล้ว"); } };
+  }
+  else if (t.id === "addStaff") {
+    const em = $("#newStaff").value.trim().toLowerCase();
+    const u = Object.values(S.users).find(x => String(x.email).toLowerCase() === em);
+    if (!u) { toast("ไม่พบบัญชีอีเมลนี้ — ให้ครูสมัครในเกมก่อน แล้วกดรีเฟรช", "err"); return; }
+    if ((S.byId[u.id] || {}).role === "staff") { toast("บัญชีนี้เป็นครูอยู่แล้ว"); return; }
+    if (await setRole(u.id, "staff")) toast("ให้สิทธิ์ครูแล้ว: " + em);
+  }
+  else if (d.path !== undefined && S.img[d.path] && S.img[d.path] !== "x") openModal(`<img src="${esc(S.img[d.path])}" alt="รูปหลักฐานกิจกรรม" data-close>`, "img");
+  else if (d.csv) exportCsv(d.csv);
+});
+document.addEventListener("input", e => {
+  const id = e.target.id;
+  if (id === "rq") { S.rf.q = e.target.value; refreshRes(); }
+  else if (id === "sq") { S.sf.q = e.target.value; refreshRes(); }
+  else if (id === "cq") { S.cf.q = e.target.value; refreshRes(); }
+});
+document.addEventListener("change", e => {
+  const id = e.target.id, v = e.target.value;
+  if (id === "rcls") { S.rf.cls = v; refreshRes(); }
+  else if (id === "scls") { S.sf.cls = v; refreshRes(); }
+  else if (id === "ssort") { S.sf.sort = v; refreshRes(); }
+  else if (id === "ckind") { S.cf.kind = v; refreshRes(); }
+});
+function exportCsv(kind) {
+  if (kind === "students") csv("students", ["ชื่อ", "รหัสนักศึกษา", "ห้อง", "อีเมล", "ทีม", "เลเวล", "EXP", "Green Points", "คะแนนสีเขียว", "บทเรียนที่ผ่าน", "มินิเกมที่ผ่าน", "กิจกรรมที่อนุมัติ", "ใช้งานล่าสุด"],
+    filteredStudents().map(p => { const x = stat(p.id); return [p.display_name, p.student_id, p.class_name, emailOf(p.id), TEAMS[p.team] || "", p.level, p.total_exp, p.green_points, p.green_score,
+      x.lessons, x.cleared, x.approved, p.updated_at ? thDT(p.updated_at) : ""]; }));
+  else if (kind === "classes") csv("classes", ["ห้อง", "นักเรียน", "ใช้งาน 7 วัน", "คะแนนเฉลี่ย", "เลเวลเฉลี่ย", "เรียนครบทุกบท", "กิจกรรมที่อนุมัติ", "รอตรวจ"],
+    classRows().map(r => [r.c, r.n, r.active, r.avg, r.lvl, r.done, r.approved, r.waiting]));
+  else if (kind === "certs") csv("certificates", ["เลขที่", "ผู้ได้รับ", "ห้อง", "หัวข้อ", "ประเภท", "คะแนน", "เต็ม", "วันที่ออก"],
+    filteredCerts().map(c => [c.cert_no, c.holder_name, (S.byId[c.user_id] || {}).class_name || "", c.title, c.kind === "learning" ? "การเรียนรู้" : "กิจกรรม", c.score, c.total ?? "", c.issued_on]));
+}
+
+// tooltip
+const tip = $("#tip");
+document.addEventListener("mousemove", e => {
+  const t = e.target.closest("[data-tip]");
+  if (!t || !t.dataset.tip) { tip.hidden = true; return; }
+  tip.textContent = t.dataset.tip; tip.hidden = false;
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = Math.min(e.clientY + 14, window.innerHeight - tip.offsetHeight - 8);
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+});
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (S.me && VIEWS[h] && h !== S.page) go(h); });
+const h0 = location.hash.slice(1); if (VIEWS[h0]) S.page = h0;
+
+boot();
+</script>
+</body>
+</html>

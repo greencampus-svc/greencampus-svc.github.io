@@ -453,7 +453,8 @@ footer a { color: #8fe0a8; text-decoration: none; }
 const DOWNLOADS = {
   version: "1.1.0",
   windows: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/latest/download/GreenCampusSVC-Windows.zip", size: "154 MB" },
-  android: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/latest/download/GreenCampusSVC-Android.apk", size: "205 MB" },
+  // TEMP: v1.1.1 APK not uploaded yet -> keep serving the 1.1.0 APK (switch back to latest/download after upload)
+  android: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/download/v1.1.0/GreenCampusSVC-Android.apk", size: "205 MB" },
 };
 // ----------------------------------------
 document.querySelectorAll(".v").forEach(e => e.textContent = DOWNLOADS.version);

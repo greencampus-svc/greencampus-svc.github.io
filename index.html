@@ -246,7 +246,7 @@ footer a { color: #8fe0a8; text-decoration: none; }
   <div class="leaves" id="leaves"></div>
   <div class="wrap">
     <div class="hero-in">
-      <span class="pill"><span class="dot"></span>เวอร์ชัน <span class="v">1.0.0</span> · เล่นฟรี · มีโหมดออนไลน์</span>
+      <span class="pill"><span class="dot"></span>เวอร์ชัน <span class="v">1.1.1</span> · เล่นฟรี · มีโหมดออนไลน์</span>
       <h1><span class="nw">วิทยาลัยสีเขียว</span><br><span class="hl">ในโลก 3D</span></h1>
       <p class="lead">เดินสำรวจวิทยาลัยอาชีวศึกษาสุราษฎร์ธานี ปลูกผักในฟาร์มของตัวเอง ทำภารกิจรักษ์โลก และพบเพื่อนออนไลน์ในแคมปัสเดียวกัน</p>
       <div class="btns">
@@ -354,7 +354,7 @@ footer a { color: #8fe0a8; text-decoration: none; }
     <div class="reveal" style="text-align:center">
       <span class="eyebrow">ดาวน์โหลด</span>
       <h2>เลือกเครื่องที่จะเล่น</h2>
-      <p class="lead2" style="margin-left:auto;margin-right:auto">ฟรีทั้งหมด · เวอร์ชัน <b class="v">1.0.0</b> · เล่นออนไลน์ต้องสมัคร/ล็อกอินบัญชีในเกม</p>
+      <p class="lead2" style="margin-left:auto;margin-right:auto">ฟรีทั้งหมด · เวอร์ชัน <b class="v">1.1.1</b> · เล่นออนไลน์ต้องสมัคร/ล็อกอินบัญชีในเกม</p>
     </div>
     <div class="dl">
       <div class="plat reveal" id="card-win">
@@ -451,10 +451,9 @@ footer a { color: #8fe0a8; text-decoration: none; }
 <script>
 // ---- แก้ลิงก์ดาวน์โหลดตรงนี้ที่เดียว ----
 const DOWNLOADS = {
-  version: "1.1.0",
+  version: "1.1.1",
   windows: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/latest/download/GreenCampusSVC-Windows.zip", size: "154 MB" },
-  // TEMP: v1.1.1 APK not uploaded yet -> keep serving the 1.1.0 APK (switch back to latest/download after upload)
-  android: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/download/v1.1.0/GreenCampusSVC-Android.apk", size: "205 MB" },
+  android: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/latest/download/GreenCampusSVC-Android.apk", size: "205 MB" },
 };
 // ----------------------------------------
 document.querySelectorAll(".v").forEach(e => e.textContent = DOWNLOADS.version);

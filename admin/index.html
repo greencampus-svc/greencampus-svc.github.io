@@ -763,6 +763,20 @@ button.prof:hover { background: rgba(255,255,255,.05); transform: none; }
 button.prof:hover .prof-pen, button.prof:focus-visible .prof-pen { opacity: 1; }
 button.uchip { border: 0; background: transparent; font: 500 14px "Prompt"; color: var(--ink); cursor: pointer; box-shadow: none; padding: 4px 10px 4px 4px; }
 button.uchip:hover { transform: none; background: color-mix(in srgb, var(--ink) 6%, transparent); }
+/* minigame + category stats */
+table.heat td.hc { background: color-mix(in srgb, var(--series) var(--f, 0%), transparent); }
+table.heat td small { color: var(--muted); font-size: 11.5px; }
+.sec-h { font: 500 17px "Prompt"; color: var(--ink); margin: 22px 0 10px; }
+.catgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.toplist { list-style: none; margin: 0; padding: 0; }
+.toplist li { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
+.toplist li + li { border-top: 1px solid var(--line); }
+.toplist li:hover { background: var(--brand-l); }
+.toplist .rk { width: 26px; text-align: center; font-variant-numeric: tabular-nums; color: var(--sub); }
+.toplist .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toplist .nm small { display: block; color: var(--muted); font-size: 12px; }
+.toplist b { font-variant-numeric: tabular-nums; }
+.facts.cats { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
 </style>
 </head>
 <body>
@@ -895,6 +909,8 @@ const actInfo = id => { const a = S.actMap[id]; return a ? [a.name, a.cat, a.gp]
 const allActs = () => S.acts.length ? S.acts : Object.entries(BUILTIN_ACTS).map(([id, a]) => ({ id, name: a[0], cat: a[1], gp: a[2], seats: 0, active: true }));
 
 const ICONS = {
+  missions: '<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="13" r=".8"/><circle cx="18" cy="10.5" r=".8"/>',
+  cats: '<path d="M3 3v18h18"/><path d="M8 17v-4M12.5 17V7M17 17v-7"/>',
   overview: '<path d="M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z"/>',
   reviews: '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>',
   students: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -906,7 +922,7 @@ const ICONS = {
   rewards: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/>',
   points: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10Z"/><path d="M12 10v6M9 13h6"/>' };
 const PAGES = [["overview", "ภาพรวม"], ["reviews", "ตรวจหลักฐาน"], ["acts", "กิจกรรม & สถานที่"], ["redeem", "ตรวจ QR แลกรางวัล"],
-  ["rewards", "ของรางวัล & สต็อก"], ["points", "เพิ่ม/ลดคะแนน"], ["students", "นักเรียน"], ["classes", "ห้องเรียน"], ["certs", "เกียรติบัตร"], ["staff", "สิทธิ์ครู"]];
+  ["rewards", "ของรางวัล & สต็อก"], ["points", "เพิ่ม/ลดคะแนน"], ["students", "นักเรียน"], ["classes", "ห้องเรียน"], ["missions", "สถิติมินิเกม"], ["cats", "คะแนนแต่ละด้าน"], ["certs", "เกียรติบัตร"], ["staff", "สิทธิ์ครู"]];
 const ACT_CATS = ["เก็บขยะ", "คัดแยกขยะ", "ปลูกต้นไม้", "ประหยัดพลังงาน", "ประหยัดน้ำ", "จิตอาสา"];
 const SEEDS = [["", "ไม่มี (Green Coin + EXP)"], ["seed_ratchaphruek", "เมล็ดพิเศษ ราชพฤกษ์"], ["seed_yangna", "เมล็ดพิเศษ ยางนา"], ["seed_mangrove", "เมล็ดพิเศษ โกงกาง"]];
 const RD_STATUS = { pending: { t: "รอรับของ", c: "var(--warn)" }, collected: { t: "ส่งมอบแล้ว", c: "var(--good)" }, cancelled: { t: "ยกเลิก", c: "var(--neutral)" } };
@@ -918,7 +934,8 @@ const S = { me: null, profiles: [], byId: {}, users: {}, usersOk: true, mg: [], 
   acts: [], actMap: {}, rewards: [], redeems: [], adjs: [], featOk: true,
   page: "overview", loadedAt: 0, loading: false, img: {},
   rf: { tab: "submitted", cls: "", q: "" }, sf: { q: "", cls: "", sort: "score" }, cf: { q: "", kind: "" },
-  af: { q: "", show: "active" }, xf: { tab: "pending", q: "" }, pf: { q: "" } };
+  af: { q: "", show: "active" }, xf: { tab: "pending", q: "" }, pf: { q: "" },
+  mf: { cls: "", diff: "", mission: "trash_hunter" }, gf: { cls: "" } };
 
 // ---------------------------------------------------------------- helpers
 const $ = s => document.querySelector(s);
@@ -1167,7 +1184,7 @@ setInterval(() => {
 
 // ---------------------------------------------------------------- render shell
 function go(page) { S.page = page; render(); window.scrollTo(0, 0); }
-const NAV_GROUPS = [["ทั่วไป", ["overview", "reviews", "redeem"]], ["จัดการ", ["acts", "rewards", "points"]], ["ข้อมูล", ["students", "classes", "certs", "staff"]]];
+const NAV_GROUPS = [["ทั่วไป", ["overview", "reviews", "redeem"]], ["จัดการ", ["acts", "rewards", "points"]], ["ข้อมูล", ["students", "classes", "missions", "cats", "certs", "staff"]]];
 function renderNav() {
   const badge = { reviews: S.subs.filter(s => s.status === "submitted").length, redeem: S.redeems.filter(r => r.status === "pending").length };
   const T = Object.fromEntries(PAGES);
@@ -1794,6 +1811,111 @@ function classRows() {
   }).filter(Boolean).sort((a, b) => b.avg - a.avg);
 }
 
+// ================================================================ minigame / 3D mission statistics
+const DIFFS = ["easy", "normal", "hard"];
+const inCls = (uid, cls) => { const p = S.byId[uid]; return !!p && p.role !== "staff" && (!cls || (p.class_name || "") === cls); };
+const avgStars = rs => rs.length ? rs.reduce((a, r) => a + (r.stars || 0), 0) / rs.length : 0;
+const starTxt = v => v ? v.toFixed(1) : "–";
+function missionRows() {
+  const rs = S.mg.filter(r => inCls(r.user_id, S.mf.cls) && (!S.mf.diff || r.difficulty === S.mf.diff));
+  return MISSIONS.map(([id, t]) => {
+    const m = rs.filter(r => r.mission_id === id);
+    const users = new Set(m.map(r => r.user_id)), clr = new Set(m.filter(r => r.cleared).map(r => r.user_id));
+    const best = m.reduce((b, r) => !b || (r.best_score || 0) > (b.best_score || 0) ? r : b, null);
+    return { id, t, rows: m, players: users.size, cleared: clr.size, rate: pct(clr.size, users.size), plays: m.reduce((a, r) => a + (r.plays || 0), 0),
+      stars: avgStars(m), three: m.filter(r => r.stars >= 3).length, best };
+  });
+}
+function missionBoard() {
+  const best = {};
+  S.mg.filter(r => r.mission_id === S.mf.mission && inCls(r.user_id, S.mf.cls) && (!S.mf.diff || r.difficulty === S.mf.diff))
+    .forEach(r => { const b = best[r.user_id]; if (!b || (r.best_score || 0) > (b.best_score || 0)) best[r.user_id] = r; });
+  return Object.values(best).sort((a, b) => (b.best_score || 0) - (a.best_score || 0) || (b.stars || 0) - (a.stars || 0)).slice(0, 15);
+}
+VIEWS.missions = {
+  head() {
+    return `<div class="filters"><select id="mcls">${classOptions(S.mf.cls)}</select>
+      <select id="mdiff"><option value="">ทุกระดับความยาก</option>${DIFFS.map(d => `<option value="${d}" ${S.mf.diff === d ? "selected" : ""}>${DIFF[d]}</option>`).join("")}</select>
+      <span class="rv-m" style="flex:1">ผลการเล่นมินิเกมและภารกิจ 3 มิติ (ซิงก์จากเกมอัตโนมัติ)</span>
+      <button class="sm" data-csv="missions">ส่งออก CSV</button></div>`;
+  },
+  body() {
+    const st = students().filter(p => !S.mf.cls || (p.class_name || "") === S.mf.cls);
+    const rows = missionRows(), all = rows.flatMap(r => r.rows);
+    if (!all.length) return `<div class="card empty">${S.mg.length ? "ยังไม่มีผลการเล่นตามเงื่อนไขที่เลือก" : "ยังไม่มีนักเรียนเล่นมินิเกม"}</div>`;
+    const players = new Set(all.map(r => r.user_id)).size;
+    const strip = `<div class="kstrip anim">
+      ${kcell("users", "นักเรียนที่เคยเล่น", cnt(players) + `<small>คน</small>`, `จากทั้งหมด <b>${num(st.length)}</b> คน (${pct(players, st.length)}%)`)}
+      ${kcell("bolt", "จำนวนครั้งที่เล่น", cnt(all.reduce((a, r) => a + (r.plays || 0), 0)), `เฉลี่ย <b>${fmt1(all.reduce((a, r) => a + (r.plays || 0), 0) / players)}</b> ครั้ง/คน`)}
+      ${kcell("check", "ผ่านภารกิจแล้ว", cnt(all.filter(r => r.cleared).length) + `<small>รายการ</small>`, `จาก <b>${num(all.length)}</b> รายการที่เล่น (ภารกิจ × ระดับ)`)}
+      ${kcell("leaf", "ดาวเฉลี่ย", `<span class="stars">★</span> ${starTxt(avgStars(all))}`, `ได้ 3 ดาว <b>${num(all.filter(r => r.stars >= 3).length)}</b> รายการ`)}
+    </div>`;
+    // difficulty heat table: average stars per mission x difficulty (ignores the difficulty filter)
+    const base = S.mg.filter(r => inCls(r.user_id, S.mf.cls));
+    const heat = `<div class="tblwrap"><table class="heat"><thead><tr><th>ภารกิจ</th>${DIFFS.map(d => `<th class="num">${DIFF[d]}</th>`).join("")}</tr></thead><tbody>
+      ${MISSIONS.map(([id, t]) => `<tr><td>${esc(t)}</td>${DIFFS.map(d => { const m = base.filter(r => r.mission_id === id && r.difficulty === d), v = avgStars(m);
+        return `<td class="num hc" style="--f:${(v / 3 * 50).toFixed(0)}%" data-tip="${esc(`${t} • ${DIFF[d]}\nผู้เล่น ${m.length} คน • ผ่าน ${m.filter(r => r.cleared).length} คน\nดาวเฉลี่ย ${starTxt(v)} / 3`)}">${m.length ? starTxt(v) + ` <small>(${m.length})</small>` : "–"}</td>`; }).join("")}</tr>`).join("")}
+      </tbody></table></div><p class="rv-m" style="margin:8px 0 0">ตัวเลข = ดาวเฉลี่ย (เต็ม 3) • ในวงเล็บ = จำนวนผู้เล่น • สีเข้ม = ทำได้ดี</p>`;
+    const rate = hbar(rows.filter(r => r.players).map(r => ({ label: r.t, value: r.rate, tip: `${r.t}\nผ่าน ${r.cleared} จาก ${r.players} คน` })), v => v + "%", 100);
+    const tbl = `<div class="card flush mt anim"><div class="tblwrap"><table><thead><tr><th>ภารกิจ</th><th class="num">ผู้เล่น</th><th class="num">เล่นทั้งหมด</th><th>ผ่านแล้ว</th>
+      <th class="num">ดาวเฉลี่ย</th><th class="num">3 ดาว</th><th class="num">คะแนนสูงสุด</th><th>ทำได้โดย</th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="click" data-mis="${r.id}"><td><b>${esc(r.t)}</b></td><td class="num">${num(r.players)}</td><td class="num">${num(r.plays)}</td>
+        <td><span class="bar-mini"><i style="width:${r.rate}%"></i></span>${r.cleared} คน (${r.rate}%)</td><td class="num">${starTxt(r.stars)}</td><td class="num">${r.three || "–"}</td>
+        <td class="num"><b>${r.best ? num(r.best.best_score) : "–"}</b></td><td>${r.best ? esc((S.byId[r.best.user_id] || {}).display_name || "–") + ` <span class="rv-m">${DIFF[r.best.difficulty] || ""}</span>` : "–"}</td></tr>`).join("")}
+      </tbody></table></div></div><p class="rv-m">กดที่ภารกิจเพื่อดูอันดับผู้เล่น</p>`;
+    const board = missionBoard();
+    const boardHtml = `<div class="filters" style="margin:0 0 10px"><select id="mmis">${MISSIONS.map(([id, t]) => `<option value="${id}" ${S.mf.mission === id ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></div>
+      ${board.length ? `<div class="tblwrap" style="margin:0 -18px -18px"><table><thead><tr><th>#</th><th>ชื่อ</th><th>ห้อง</th><th>ระดับ</th><th class="num">คะแนน</th><th>ดาว</th><th class="num">เล่น</th></tr></thead><tbody>
+        ${board.map((r, i) => { const p = S.byId[r.user_id] || {}; return `<tr class="click" data-stu="${r.user_id}"><td>${["🥇", "🥈", "🥉"][i] || i + 1}</td><td>${esc(p.display_name || "–")}</td>
+          <td>${esc(p.class_name || "–")}</td><td>${DIFF[r.difficulty] || r.difficulty}</td><td class="num"><b>${num(r.best_score)}</b></td><td>${stars(r.stars)}</td><td class="num">${r.plays}</td></tr>`; }).join("")}
+        </tbody></table></div>` : `<div class="empty">ยังไม่มีผู้เล่นภารกิจนี้</div>`}`;
+    return `${strip}<div class="grid g2 anim">${panel("อัตราผ่านแต่ละภารกิจ", "ผู้ที่ผ่าน ÷ ผู้ที่เคยเล่น", rate)}${panel("ดาวเฉลี่ยแยกระดับความยาก", "ทุกระดับ", heat)}</div>
+      ${tbl}<div class="mt anim" id="mboard">${panel("อันดับผู้เล่นรายภารกิจ", S.mf.diff ? "ระดับ" + DIFF[S.mf.diff] : "คะแนนดีที่สุดของแต่ละคน", boardHtml)}</div>`;
+  } };
+
+// ================================================================ category scores (7 areas)
+const SCORE_CATS = [["waste", "ด้านขยะ", "♻️"], ["energy", "ด้านพลังงาน", "⚡"], ["water", "ด้านน้ำ", "💧"], ["green", "ด้านต้นไม้และฟาร์ม", "🌳"],
+  ["knowledge", "ด้านความรู้", "📚"], ["games", "ด้านมินิเกม", "🎮"], ["activity", "ด้านกิจกรรมจริง", "🤝"]];
+const catsReady = () => S.profiles.some(p => p.score_waste !== undefined);
+const catOf = (p, k) => Number(p["score_" + k]) || 0;
+function catNote() {
+  return `<div class="note"><b>ยังไม่ได้เปิดใช้คะแนนแต่ละด้าน</b> — ไปที่ Supabase → SQL Editor แล้วรันไฟล์ <code>supabase/online_social.sql</code>
+    จากนั้นให้นักเรียนเปิดเกม (เกมจะซิงก์คะแนน 7 ด้านขึ้นมาเอง) แล้วกดรีเฟรชหน้านี้</div>`;
+}
+function catStudents() { return students().filter(p => !S.gf.cls || (p.class_name || "") === S.gf.cls); }
+VIEWS.cats = {
+  head() {
+    return `<div class="filters"><select id="gcls">${classOptions(S.gf.cls)}</select>
+      <span class="rv-m" style="flex:1">คะแนนสะสมจากการเล่นในเกม แยกเป็น 7 ด้าน (ซิงก์จากเกมอัตโนมัติ)</span>
+      <button class="sm" data-csv="cats">ส่งออก CSV</button></div>`;
+  },
+  body() {
+    if (!catsReady()) return S.profiles.length ? catNote() : `<div class="card empty">ยังไม่มีนักเรียน</div>`;
+    const st = catStudents();
+    if (!st.length) return `<div class="card empty">ไม่มีนักเรียนในห้องที่เลือก</div>`;
+    const tot = Object.fromEntries(SCORE_CATS.map(([k]) => [k, st.reduce((a, p) => a + catOf(p, k), 0)]));
+    const sum = Object.values(tot).reduce((a, v) => a + v, 0);
+    const cell = (label, v, t) => `<div class="kc"><div class="l">${label}</div><div class="v">${cnt(v)}</div><div class="t">${t}</div></div>`;
+    const strip = `<div class="kstrip anim">${SCORE_CATS.map(([k, t, ic]) => cell(`${ic} ${t}`, tot[k], `เฉลี่ย <b>${num(Math.round(tot[k] / st.length))}</b> / คน`)).join("")}
+      ${cell("🌏 รวมทุกด้าน", sum, `นักเรียน <b>${num(st.length)}</b> คน`)}</div>`;
+    const share = hbar(SCORE_CATS.map(([k, t, ic]) => ({ label: `${ic} ${t}`, value: pct(tot[k], sum), tip: `${t}\n${num(tot[k])} คะแนน (${pct(tot[k], sum)}% ของทั้งหมด)` })), v => v + "%");
+    // class x category heat table (average per student; colour is relative within each column)
+    const cls = [...new Set(st.map(p => p.class_name || ""))];
+    const crow = cls.map(c => { const m = st.filter(p => (p.class_name || "") === c);
+      return { c: c || "ไม่ระบุห้อง", n: m.length, v: Object.fromEntries(SCORE_CATS.map(([k]) => [k, Math.round(m.reduce((a, p) => a + catOf(p, k), 0) / m.length)])) }; });
+    crow.sort((a, b) => SCORE_CATS.reduce((s, [k]) => s + b.v[k], 0) - SCORE_CATS.reduce((s, [k]) => s + a.v[k], 0));
+    const cmax = Object.fromEntries(SCORE_CATS.map(([k]) => [k, Math.max(1, ...crow.map(r => r.v[k]))]));
+    const heat = `<div class="tblwrap"><table class="heat"><thead><tr><th>ห้อง</th>${SCORE_CATS.map(([k, t, ic]) => `<th class="num" title="${t}">${ic}</th>`).join("")}</tr></thead><tbody>
+      ${crow.map(r => `<tr class="click" data-cls="${esc(r.c)}"><td><b>${esc(r.c)}</b> <span class="rv-m">${r.n} คน</span></td>${SCORE_CATS.map(([k, t]) =>
+        `<td class="num hc" style="--f:${(r.v[k] / cmax[k] * 50).toFixed(0)}%" data-tip="${esc(`${r.c}\n${t}: เฉลี่ย ${num(r.v[k])} คะแนน/คน`)}">${num(r.v[k])}</td>`).join("")}</tr>`).join("")}
+      </tbody></table></div><p class="rv-m" style="margin:8px 0 0">ค่าเฉลี่ยต่อคน • สีเข้ม = ห้องที่ทำได้ดีที่สุดในด้านนั้น • กดที่ห้องเพื่อดูรายชื่อ</p>`;
+    const tops = SCORE_CATS.map(([k, t, ic]) => { const top = [...st].filter(p => catOf(p, k) > 0).sort((a, b) => catOf(b, k) - catOf(a, k)).slice(0, 5);
+      return panel(`${ic} ${t}`, "", top.length ? `<ol class="toplist">${top.map((p, i) => `<li class="click" data-stu="${p.id}"><span class="rk">${["🥇", "🥈", "🥉"][i] || i + 1}</span>
+        <span class="nm">${esc(p.display_name)}<small>${esc(p.class_name || "")}</small></span><b>${num(catOf(p, k))}</b></li>`).join("")}</ol>` : `<div class="empty">ยังไม่มีคะแนนด้านนี้</div>`); }).join("");
+    return `${strip}<div class="grid gmain anim">${panel("คะแนนเฉลี่ยรายห้อง แยกตามด้าน", "", heat)}${panel("สัดส่วนคะแนนแต่ละด้าน", "ทั้งหมด", share)}</div>
+      <h3 class="sec-h">5 อันดับแรกของแต่ละด้าน</h3><div class="catgrid anim">${tops}</div>`;
+  } };
+
 VIEWS.certs = {
   head() {
     return `<div class="filters"><input type="search" id="cq" placeholder="ค้นหาชื่อ เลขที่ หรือหัวข้อ" value="${esc(S.cf.q)}">
@@ -2247,6 +2369,7 @@ function openStudent(id) {
       <div class="rv-m">${esc(u.email || "")}${u.last_sign_in_at ? " • เข้าสู่ระบบล่าสุด " + thDT(u.last_sign_in_at) : ""}</div></div></div>
     <div class="facts"><div><b>${num(p.green_score)}</b><span>คะแนนสีเขียว</span></div><div><b>${p.level || 1}</b><span>เลเวล (${num(p.total_exp)} EXP)</span></div>
       <div><b>${num(p.green_points)}</b><span>Green Points</span></div><div><b>${x.lessons}/${LESSONS.length}</b><span>บทเรียนที่ผ่าน</span></div></div>
+    ${catsReady() ? `<div class="facts cats">${SCORE_CATS.map(([k, t, ic]) => `<div><b>${num(catOf(p, k))}</b><span>${ic} ${t}</span></div>`).join("")}</div>` : ""}
     <div class="card flush"><div class="hd" style="padding:14px 18px 0"><h2>ศูนย์การเรียนรู้</h2></div><div class="tblwrap"><table><thead><tr><th>บทเรียน</th><th>สถานะ</th><th class="num">คะแนนสูงสุด</th><th class="num">สอบ (ครั้ง)</th><th>ผ่านเมื่อ</th></tr></thead><tbody>${lessonRows}</tbody></table></div></div>
     <div class="card flush mt"><div class="hd" style="padding:14px 18px 0"><h2>มินิเกม</h2><span class="sub">ผ่านแล้ว ${x.cleared}/${MISSIONS.length} ภารกิจ</span></div>
       ${gameRows ? `<div class="tblwrap"><table><thead><tr><th>ภารกิจ</th><th>ระดับ</th><th class="num">คะแนนสูงสุด</th><th>ดาว</th><th class="num">เล่น</th></tr></thead><tbody>${gameRows}</tbody></table></div>` : `<div class="empty">ยังไม่เคยเล่นมินิเกม</div>`}</div>
@@ -2273,7 +2396,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeLayer()
 
 // ---------------------------------------------------------------- events
 document.addEventListener("click", async e => {
-  const t = e.target.closest("[data-go],[data-stu],[data-cls],[data-rtab],[data-approve],[data-reject],[data-close],[data-qr],[data-csv],[data-unstaff],[data-goreview],.rv-img[data-path],#addStaff");
+  const t = e.target.closest("[data-go],[data-stu],[data-cls],[data-rtab],[data-approve],[data-reject],[data-close],[data-qr],[data-csv],[data-mis],[data-unstaff],[data-goreview],.rv-img[data-path],#addStaff");
   if (!t) return;
   const d = t.dataset;
   if (d.go) { e.preventDefault(); closeLayer(); go(d.go); }
@@ -2300,6 +2423,7 @@ document.addEventListener("click", async e => {
   }
   else if (d.path !== undefined && S.img[d.path] && S.img[d.path] !== "x") openModal(`<img src="${esc(S.img[d.path])}" alt="รูปหลักฐานกิจกรรม" data-close>`, "img");
   else if (d.csv) exportCsv(d.csv);
+  else if (d.mis) { S.mf.mission = d.mis; refreshRes(); const b = $("#mboard"); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); }
 });
 document.addEventListener("input", e => {
   const id = e.target.id;
@@ -2313,8 +2437,21 @@ document.addEventListener("change", e => {
   else if (id === "scls") { S.sf.cls = v; refreshRes(); }
   else if (id === "ssort") { S.sf.sort = v; refreshRes(); }
   else if (id === "ckind") { S.cf.kind = v; refreshRes(); }
+  else if (id === "mcls") { S.mf.cls = v; refreshRes(); }
+  else if (id === "mdiff") { S.mf.diff = v; refreshRes(); }
+  else if (id === "mmis") { S.mf.mission = v; refreshRes(); $("#mboard") && $("#mboard").scrollIntoView({ block: "nearest" }); }
+  else if (id === "gcls") { S.gf.cls = v; refreshRes(); }
 });
 function exportCsv(kind) {
+  if (kind === "missions") { csv("minigames", ["ภารกิจ", "ระดับ", "ผู้เล่น", "ผ่านแล้ว", "อัตราผ่าน %", "เล่นทั้งหมด", "ดาวเฉลี่ย", "3 ดาว", "คะแนนสูงสุด", "ทำได้โดย"],
+    MISSIONS.flatMap(([id, t]) => DIFFS.map(d => { const m = S.mg.filter(r => r.mission_id === id && r.difficulty === d && inCls(r.user_id, S.mf.cls)); if (!m.length) return null;
+      const best = m.reduce((b, r) => (r.best_score || 0) > (b.best_score || 0) ? r : b); const c = m.filter(r => r.cleared).length;
+      return [t, DIFF[d], m.length, c, pct(c, m.length), m.reduce((a, r) => a + (r.plays || 0), 0), avgStars(m).toFixed(2), m.filter(r => r.stars >= 3).length, best.best_score, (S.byId[best.user_id] || {}).display_name || ""]; }).filter(Boolean)));
+    return; }
+  if (kind === "cats") { csv("category_scores", ["ชื่อ", "รหัสนักศึกษา", "ห้อง", ...SCORE_CATS.map(c => c[1]), "รวม 7 ด้าน", "คะแนนสีเขียว"],
+    catStudents().map(p => [p.display_name, p.student_id, p.class_name, ...SCORE_CATS.map(([k]) => catOf(p, k)), SCORE_CATS.reduce((a, [k]) => a + catOf(p, k), 0), p.green_score])
+      .sort((a, b) => b[b.length - 2] - a[a.length - 2]));
+    return; }
   if (kind === "students") csv("students", ["ชื่อ", "รหัสนักศึกษา", "ห้อง", "อีเมล", "ทีม", "เลเวล", "EXP", "Green Points", "คะแนนสีเขียว", "บทเรียนที่ผ่าน", "มินิเกมที่ผ่าน", "กิจกรรมที่อนุมัติ", "ใช้งานล่าสุด"],
     filteredStudents().map(p => { const x = stat(p.id); return [p.display_name, p.student_id, p.class_name, emailOf(p.id), TEAMS[p.team] || "", p.level, p.total_exp, p.green_points, p.green_score,
       x.lessons, x.cleared, x.approved, p.updated_at ? thDT(p.updated_at) : ""]; }));

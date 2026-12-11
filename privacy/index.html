@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นโยบายความเป็นส่วนตัว — Green Campus SVC</title>
+<meta name="description" content="นโยบายความเป็นส่วนตัวของเกม Green Campus SVC">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#123d27">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --ink: #14241a; --sub: #4a5a50; --muted: #7b877f; --line: #e0e7df;
+  --card: rgba(255,255,255,.94); --field: #f6f9f5;
+  --brand: #2b7a4b; --brand-2: #3fae6a; --brand-l: #e2f1e5; --gold: #f4b740;
+  --bad: #c0392b; --bad-l: #fdecea; --ok: #1e8a4c;
+  --deep: #0e2a1b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --ink: #ecf2ed; --sub: #b3beb6; --muted: #8a968e; --line: #2a352d;
+    --card: rgba(20,28,23,.94); --field: #1b241e; --brand-l: #17301f; --bad-l: #3a1b18;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #ecf2ed; --sub: #b3beb6; --muted: #8a968e; --line: #2a352d;
+  --card: rgba(20,28,23,.94); --field: #1b241e; --brand-l: #17301f; --bad-l: #3a1b18;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { margin: 0; font-family: "Sarabun", system-ui, sans-serif; font-size: 17px; line-height: 1.6; color: var(--ink); background: var(--deep); }
+h1, h2, .btn, .brand, .eyebrow, label { font-family: "Prompt", system-ui, sans-serif; }
+
+/* game-world backdrop */
+.bg { position: fixed; inset: -3%; background: url("../shots/1.jpg") center/cover no-repeat; animation: drift 40s ease-in-out infinite alternate; z-index: -2; }
+@keyframes drift { from { transform: scale(1.04); } to { transform: scale(1.12) translate(-1.5%, -1%); } }
+.shade { position: fixed; inset: 0; z-index: -1; background:
+  radial-gradient(ellipse at 50% 30%, rgba(14,42,27,.35), rgba(8,24,15,.88) 75%),
+  linear-gradient(0deg, rgba(8,24,15,.85), transparent 45%); }
+.leaves { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.leaves span { position: absolute; top: -40px; border-radius: 0 70% 0 70%; opacity: .5; animation: fall linear infinite; }
+@keyframes fall { to { transform: translate(var(--dx), 110vh) rotate(var(--rot)); } }
+@media (prefers-reduced-motion: reduce) { .bg, .leaves span { animation: none !important; } .leaves { display: none; } }
+
+.wrap { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 28px 16px 40px; }
+.brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; font-weight: 700; font-size: 20px; margin-bottom: 18px; justify-content: center; }
+.brand img { width: 46px; height: 46px; filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+.brand small { display: block; font-weight: 500; font-size: 12px; letter-spacing: .14em; color: #b8f0c6; }
+
+.card { width: min(440px, 100%); background: var(--card); border-radius: 26px; padding: 30px 28px 26px; box-shadow: 0 30px 80px rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.35); backdrop-filter: blur(14px); position: relative; overflow: hidden; }
+.card::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 6px; background: linear-gradient(90deg, var(--brand-2), var(--gold)); }
+.icon { width: 64px; height: 64px; border-radius: 20px; display: grid; place-items: center; background: var(--brand-l); color: var(--brand); margin-bottom: 14px; }
+.icon svg { width: 32px; height: 32px; }
+.icon.bad { background: var(--bad-l); color: var(--bad); }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; color: var(--brand); text-transform: uppercase; }
+h1 { font-size: 26px; line-height: 1.25; margin: 4px 0 6px; }
+p.lead { color: var(--sub); margin: 0 0 20px; font-size: 16px; }
+
+form { display: grid; gap: 14px; }
+label { font-size: 14px; font-weight: 600; color: var(--sub); display: block; margin-bottom: 6px; }
+.field { position: relative; }
+input { width: 100%; font: inherit; font-size: 17px; color: var(--ink); background: var(--field); border: 2px solid var(--line); border-radius: 14px; padding: 13px 48px 13px 16px; outline: none; transition: border-color .15s, box-shadow .15s; }
+input:focus { border-color: var(--brand-2); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand-2) 22%, transparent); }
+input.code { letter-spacing: .5em; text-align: center; font-family: "Prompt"; font-weight: 600; font-size: 22px; padding-right: 16px; }
+.eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 10px; display: grid; place-items: center; }
+.eye:hover { background: var(--brand-l); color: var(--brand); }
+.eye svg { width: 22px; height: 22px; }
+
+.rules { list-style: none; padding: 0; margin: -4px 0 0; display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.rules li { display: flex; align-items: center; gap: 8px; }
+.rules li::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+.rules li.ok { color: var(--ok); }
+.rules li.ok::before { background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat; border-color: var(--ok); }
+.meter { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; margin-top: 8px; }
+.meter i { display: block; height: 100%; width: 0; border-radius: 99px; transition: width .25s, background .25s; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; font-size: 17px; font-weight: 700; border: 0; border-radius: 16px; padding: 14px 18px; cursor: pointer; text-decoration: none; transition: transform .12s, box-shadow .12s, opacity .12s; }
+.btn:hover { transform: translateY(-2px); }
+.btn:disabled { opacity: .6; cursor: default; transform: none; }
+.btn.primary { background: linear-gradient(180deg, #34a35f, #237a46); color: #fff; box-shadow: 0 12px 26px rgba(35,122,70,.35), inset 0 -3px 0 rgba(0,0,0,.12); }
+.btn.gold { background: linear-gradient(180deg, #ffd56b, #f4b740); color: #3a2600; box-shadow: 0 12px 26px rgba(244,183,64,.35), inset 0 -3px 0 rgba(0,0,0,.12); }
+.btn.ghost { background: transparent; color: var(--brand); border: 2px solid var(--line); }
+.links { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 16px; font-size: 14.5px; }
+.links button, .links a { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); cursor: pointer; text-decoration: none; font-family: "Prompt"; font-weight: 500; }
+.links button:hover, .links a:hover { text-decoration: underline; }
+
+.msg { border-radius: 14px; padding: 12px 14px; font-size: 15px; display: flex; gap: 10px; align-items: flex-start; }
+.msg.err { background: var(--bad-l); color: var(--bad); }
+.msg.ok { background: var(--brand-l); color: var(--ok); }
+.spin { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%; animation: sp .8s linear infinite; }
+.spin.dark { border-color: var(--line); border-top-color: var(--brand); width: 42px; height: 42px; margin: 8px auto 14px; }
+@keyframes sp { to { transform: rotate(360deg); } }
+.center { text-align: center; }
+.center .icon { margin-left: auto; margin-right: auto; }
+.done-ring { width: 88px; height: 88px; margin: 4px auto 16px; border-radius: 50%; background: var(--brand-l); display: grid; place-items: center; animation: pop .5s cubic-bezier(.2,1.6,.4,1); }
+.done-ring svg { width: 46px; height: 46px; color: var(--ok); }
+.done-ring path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .5s .25s forwards ease-out; }
+@keyframes pop { from { transform: scale(.4); opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.steps { text-align: left; background: var(--field); border-radius: 14px; padding: 12px 16px 12px 36px; margin: 0 0 18px; color: var(--sub); font-size: 15px; }
+.foot { margin-top: 18px; text-align: center; color: rgba(255,255,255,.7); font-size: 13.5px; }
+.foot a { color: #b8f0c6; }
+[hidden] { display: none !important; }
+.doc { width: min(760px, 100%); padding: 34px 34px 30px; }
+.doc h2 { font-size: 19px; margin: 26px 0 6px; color: var(--brand); }
+.doc p, .doc li { color: var(--ink); font-size: 16.5px; }
+.doc ul { padding-left: 22px; margin: 6px 0; }
+.doc li { margin: 3px 0; }
+.doc .meta { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.toplinks { display: flex; gap: 16px; justify-content: center; margin-top: 18px; font-size: 14px; }
+.toplinks a { color: #b8f0c6; }
+@media (max-width: 520px) { .doc { padding: 26px 20px 22px; } }
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="shade"></div>
+<main class="wrap">
+  <div>
+    <a class="brand" href="../"><img src="../icon.svg" alt=""><span>Green Campus SVC<small>PRIVACY POLICY</small></span></a>
+    <article class="card doc">
+      <div class="eyebrow">PRIVACY POLICY</div>
+      <h1>นโยบายความเป็นส่วนตัว</h1>
+      <p class="meta">เกม Green Campus SVC • มีผลตั้งแต่ 11 ธันวาคม 2569</p>
+      <p>Green Campus SVC เป็นเกมการเรียนรู้ด้านสิ่งแวดล้อมสำหรับนักเรียนนักศึกษาวิทยาลัยอาชีวศึกษาสุราษฎร์ธานี หน้านี้อธิบายว่าเกมเก็บข้อมูลอะไร ใช้ทำอะไร และคุณจัดการข้อมูลของคุณได้อย่างไร</p>
+
+      <h2>1. ข้อมูลที่เราเก็บ</h2>
+      <ul>
+        <li><b>ข้อมูลบัญชี:</b> อีเมล และรหัสผ่าน (เก็บแบบเข้ารหัส เราอ่านรหัสผ่านของคุณไม่ได้) หรือถ้าเข้าสู่ระบบด้วย Google, Facebook, Discord หรือ LINE จะได้รับชื่อ อีเมล และรูปโปรไฟล์จากบริการนั้น</li>
+        <li><b>ข้อมูลนักเรียน:</b> ชื่อที่แสดงในเกม ห้องเรียน และรหัสนักศึกษา (ถ้ากรอก)</li>
+        <li><b>ข้อมูลการเล่น:</b> ความคืบหน้า เลเวล คะแนน Green Point เหรียญ ภารกิจ ผลมินิเกม ผลแบบทดสอบ การดูวิดีโอบทเรียน เกียรติบัตร และการแลกของรางวัล</li>
+        <li><b>หลักฐานกิจกรรม:</b> รูปถ่ายและข้อความที่คุณส่งเพื่อยืนยันการร่วมกิจกรรมจริง รวมถึงวันที่ถ่ายรูปที่อยู่ในไฟล์รูป</li>
+        <li><b>ข้อมูลออนไลน์:</b> รายชื่อเพื่อน ข้อความแชท และตำแหน่งตัวละครในเกมระหว่างเล่นออนไลน์กับผู้เล่นอื่น</li>
+      </ul>
+
+      <h2>2. เราใช้ข้อมูลทำอะไร</h2>
+      <ul>
+        <li>ให้คุณเข้าสู่ระบบ และเล่นต่อจากเดิมได้ทุกเครื่อง</li>
+        <li>แสดงอันดับ (Green Ranking) โดยผู้เล่นอื่นจะเห็นชื่อที่แสดง ห้อง และคะแนนของคุณ</li>
+        <li>ตรวจหลักฐานกิจกรรม: รูปจะถูกตรวจเบื้องต้นโดยระบบ AI อัตโนมัติ แล้วผู้รับผิดชอบกิจกรรมของวิทยาลัยเป็นผู้ยืนยัน เพื่อให้ Green Point และเกียรติบัตร</li>
+        <li>ให้ครูและผู้ดูแลระบบดูสถิติการเรียนรู้และการร่วมกิจกรรม เพื่อพัฒนาการเรียนการสอน</li>
+      </ul>
+      <p>เราไม่ขายข้อมูล ไม่ใช้ข้อมูลเพื่อโฆษณา และไม่มีโฆษณาในเกม</p>
+
+      <h2>3. บริการที่เกมใช้</h2>
+      <ul>
+        <li><b>Supabase:</b> ฐานข้อมูล บัญชีผู้ใช้ และที่เก็บรูปหลักฐาน</li>
+        <li><b>Cloudflare:</b> ระบบเล่นออนไลน์ ระบบ AI ตรวจรูปหลักฐาน และระบบเข้าสู่ระบบด้วย LINE</li>
+        <li><b>GitHub Pages:</b> เว็บไซต์ดาวน์โหลดเกม</li>
+        <li><b>Google, Facebook, Discord, LINE:</b> เฉพาะเมื่อคุณเลือกเข้าสู่ระบบด้วยบริการนั้น เราได้รับแค่ชื่อ อีเมล และรูปโปรไฟล์ ไม่ได้รับรหัสผ่านของบัญชีนั้น</li>
+      </ul>
+
+      <h2>4. ข้อมูลในเครื่องของคุณ</h2>
+      <p>เกมบันทึกการตั้งค่าและข้อมูลการเข้าสู่ระบบไว้ในเครื่อง เพื่อไม่ต้องล็อกอินใหม่ทุกครั้ง กดออกจากระบบในเกมเพื่อลบข้อมูลการเข้าสู่ระบบออกจากเครื่องได้ทุกเมื่อ</p>
+
+      <h2>5. ความปลอดภัย</h2>
+      <p>การรับส่งข้อมูลทั้งหมดเข้ารหัสด้วย HTTPS ผู้เล่นแต่ละคนเข้าถึงได้เฉพาะข้อมูลของตัวเอง ยกเว้นข้อมูลที่ตั้งใจให้ผู้อื่นเห็น เช่น ชื่อในอันดับ และแชท รูปหลักฐานเปิดดูได้เฉพาะเจ้าของและผู้ดูแลระบบ</p>
+
+      <h2>6. การเก็บและการลบข้อมูล</h2>
+      <p>เราเก็บข้อมูลไว้ตลอดที่บัญชียังใช้งาน ถ้าต้องการดู แก้ไข หรือลบบัญชีและข้อมูลทั้งหมด แจ้งครูผู้รับผิดชอบโครงการ Green Campus ของวิทยาลัย เมื่อบัญชีถูกลบ ข้อมูลการเล่น หลักฐาน และข้อความของบัญชีนั้นจะถูกลบไปด้วย</p>
+
+      <h2>7. ผู้ใช้ที่อายุต่ำกว่า 18 ปี</h2>
+      <p>เกมนี้ใช้ในการเรียนการสอนของวิทยาลัย นักเรียนที่อายุต่ำกว่า 18 ปีควรใช้งานโดยได้รับความยินยอมจากผู้ปกครองหรือภายใต้การดูแลของครู</p>
+
+      <h2>8. การเปลี่ยนแปลงนโยบาย</h2>
+      <p>หากมีการเปลี่ยนแปลง เราจะแก้ไขหน้านี้และวันที่มีผลด้านบน</p>
+    </article>
+    <p class="toplinks"><a href="../">หน้าดาวน์โหลดเกม</a><a href="../privacy/">นโยบายความเป็นส่วนตัว</a><a href="../terms/">ข้อตกลงการใช้งาน</a></p>
+  </div>
+</main>
+</body>
+</html>

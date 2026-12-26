@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Green Campus SVC — วิทยาลัยสีเขียวในโลก 3D">
 <meta property="og:description" content="สำรวจวิทยาลัย ปลูกฟาร์ม ทำภารกิจรักษ์โลก และเล่นกับเพื่อนออนไลน์ ดาวน์โหลดฟรี">
-<meta property="og:image" content="https://greencampus-svc.github.io/shots/1.jpg">
+<meta property="og:image" content="https://greencampus-svc.github.io/shots/hero.jpg">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -70,7 +70,7 @@ nav .brand, nav .cta { white-space: nowrap; }
 
 /* ---------- hero ---------- */
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; color: #fff; overflow: hidden; isolation: isolate; }
-.hero .bg { position: absolute; inset: -4%; z-index: -3; background: url("shots/1.jpg") center/cover no-repeat; animation: drift 30s ease-in-out infinite alternate; }
+.hero .bg { position: absolute; inset: -4%; z-index: -3; background: url("shots/hero.jpg") 70% center/cover no-repeat; animation: drift 30s ease-in-out infinite alternate; }
 @keyframes drift { from { transform: scale(1.04) translate(0, 0); } to { transform: scale(1.12) translate(-2%, -1%); } }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background:
   radial-gradient(ellipse at 20% 40%, rgba(14,42,27,.55), transparent 60%),
@@ -134,6 +134,21 @@ nav .brand, nav .cta { white-space: nowrap; }
   .t-act, .t-game { grid-column: span 2; } .t-ai, .t-dress, .t-learn { grid-column: span 1; }
 }
 @media (max-width: 520px) { .t-ai, .t-dress, .t-learn { grid-column: span 2; } }
+
+/* ---------- what's new ---------- */
+.new { padding-bottom: 24px; }
+.soon { display: inline-block; font-family: "Prompt"; font-size: 13px; font-weight: 600; color: #3a2600; background: #ffd56b; border-radius: 6px; padding: 3px 10px; margin-left: 8px; vertical-align: 2px; letter-spacing: 0; text-transform: none; }
+.out .soon, .out .soon-note { display: none; }
+.row2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 44px; align-items: center; margin-bottom: 64px; }
+.row2.flip { grid-template-columns: 1fr 1.35fr; }
+.row2 img { border-radius: 18px; box-shadow: var(--shadow); width: 100%; height: auto; }
+.row2 h3 { font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0 0 10px; }
+.row2 p { margin: 0; color: var(--sub); max-width: 34em; }
+.row2 p + p { margin-top: 12px; }
+.certs { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.certs img { border-radius: 10px; border: 1px solid var(--line); }
+@media (max-width: 860px) { .row2, .row2.flip { grid-template-columns: 1fr; gap: 20px; margin-bottom: 48px; } .row2.flip > :first-child { order: 2; } }
+@media (max-width: 520px) { .certs { grid-template-columns: 1fr; } }
 
 /* ---------- multiplayer ---------- */
 .mp { background: linear-gradient(160deg, var(--deep), var(--deep-2)); color: #fff; overflow: hidden; }
@@ -214,7 +229,7 @@ details p { color: var(--sub); margin: 0; padding: 0 20px 18px; font-size: 15.5p
 /* ---------- final cta / footer ---------- */
 .final { padding: 0 0 88px; }
 .final .box { border-radius: 28px; padding: 56px 24px; text-align: center; color: #fff; position: relative; overflow: hidden; isolation: isolate; box-shadow: var(--shadow-lg); }
-.final .box::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("shots/6.jpg") center/cover; }
+.final .box::before { content: ""; position: absolute; inset: 0; z-index: -2; background: url("shots/campus.jpg") center/cover; }
 .final .box::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(135deg, rgba(14,42,27,.92), rgba(22,74,47,.8)); }
 .final h2 { margin: 0 0 10px; font-size: clamp(26px, 4vw, 40px); }
 .final p { margin: 0 auto 26px; color: rgba(255,255,255,.85); max-width: 30em; }
@@ -224,6 +239,9 @@ footer .wrap { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space
 footer .brand { display: flex; align-items: center; gap: 10px; color: #fff; font-family: "Prompt"; font-weight: 700; }
 footer .brand img { width: 30px; height: 30px; }
 footer a { color: #8fe0a8; text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+footer .flinks { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+footer .flinks a { padding: 6px 0; }
 </style>
 </head>
 <body>
@@ -233,6 +251,7 @@ footer a { color: #8fe0a8; text-decoration: none; }
     <a class="brand" href="#top"><img src="icon.svg" alt="">Green Campus SVC</a>
     <div class="links">
       <a href="#features">ในเกมมีอะไร</a>
+      <a href="#new">มีอะไรใหม่</a>
       <a href="#online">เล่นกับเพื่อน</a>
       <a href="#gallery">ภาพในเกม</a>
       <a href="#faq">คำถาม</a>
@@ -284,10 +303,10 @@ footer a { color: #8fe0a8; text-decoration: none; }
       <p class="lead2">ทุกอย่างในเกมออกแบบจากวิทยาลัยจริง ทำภารกิจ ปลูกฟาร์ม และส่งกิจกรรม เพื่อสะสม Green Point และเลื่อนเลเวล</p>
     </div>
     <div class="bento">
-      <div class="tile img t-farm reveal"><img src="shots/5.jpg" alt="" loading="lazy"><span class="tag">ไฮไลต์</span><h3>🌱 My Green Farm</h3><p>ปลูกผัก รดน้ำ เก็บผลผลิต ส่งตามออเดอร์ แล้วเอาเหรียญไปซื้อเมล็ดและของแต่งฟาร์ม อัปเลเวลฟาร์มได้ถึง Lv.7 ปลดล็อกสวนผลไม้ เรือนกระจก และบ่อเก็บน้ำฝน</p></div>
-      <div class="tile t-quest reveal"><div class="ic">♻️</div><h3>ภารกิจรักษ์โลก</h3><p>คัดแยกขยะ 4 ประเภท ปิดไฟห้องเรียน ซ่อมก๊อกน้ำรั่ว และปลูกต้นไม้ ทุกภารกิจได้ Green Point</p></div>
-      <div class="tile img t-act reveal"><img src="shots/3.jpg" alt="" loading="lazy"><h3>📸 ส่งกิจกรรมจริง</h3><p>ถ่ายรูปกิจกรรมแล้วส่งในเกม AI ช่วยตรวจรูปทันที</p></div>
-      <div class="tile img t-game reveal"><img src="shots/4.jpg" alt="" loading="lazy"><h3>🎮 สนามท้าทายดิจิทัล</h3><p>ภารกิจ 3 มิติ 7 ภารกิจ ระดับง่าย–ยาก พร้อมหอเกียรติยศ</p></div>
+      <div class="tile img t-farm reveal"><img src="shots/farm.jpg" alt="" loading="lazy"><span class="tag">ไฮไลต์</span><h3>🌱 My Green Farm</h3><p>ปลูกผัก รดน้ำ เก็บผลผลิต ส่งตามออเดอร์ แล้วเอาเหรียญไปซื้อเมล็ดและของแต่งฟาร์ม อัปเลเวลฟาร์มได้ถึง Lv.7 ปลดล็อกสวนผลไม้ เรือนกระจก และบ่อเก็บน้ำฝน</p></div>
+      <div class="tile img t-quest reveal"><img src="shots/campus2.jpg" alt="" loading="lazy"><h3>ภารกิจรักษ์โลก</h3><p>คัดแยกขยะ 4 ประเภท ปิดไฟห้องเรียน ซ่อมก๊อกน้ำรั่ว และปลูกต้นไม้ ทุกภารกิจได้ Green Point</p></div>
+      <div class="tile img t-act reveal"><img src="shots/activity.jpg" alt="" loading="lazy"><h3>📸 ส่งกิจกรรมจริง</h3><p>ถ่ายรูปกิจกรรมแล้วส่งในเกม AI ช่วยตรวจรูปทันที</p></div>
+      <div class="tile img t-game reveal"><img src="shots/digital.jpg" alt="" loading="lazy"><h3>🎮 สนามท้าทายดิจิทัล</h3><p>ภารกิจ 3 มิติ 7 ภารกิจ ระดับง่าย–ยาก พร้อมหอเกียรติยศ</p></div>
       <div class="tile t-learn reveal"><div class="ic">📚</div><h3>ศูนย์การเรียนรู้</h3><p>บทเรียนสิ่งแวดล้อมสั้น ๆ เข้าใจง่าย</p></div>
       <div class="tile t-dress reveal"><div class="ic">🎨</div><h3>แต่งตัวละคร</h3><p>ทรงผม ชุด กระเป๋า ให้เป็นตัวเอง</p></div>
       <div class="tile t-ai reveal"><div class="ic">🏆</div><h3>อันดับ & ใบประกาศ</h3><p>แข่งกับเพื่อน รับเกียรติบัตร</p></div>
@@ -295,10 +314,47 @@ footer a { color: #8fe0a8; text-decoration: none; }
   </div>
 </section>
 
+<section class="new" id="new">
+  <div class="wrap">
+    <div class="reveal">
+      <span class="eyebrow">มีอะไรใหม่</span>
+      <h2>เวอร์ชันถัดไป <span class="soon">เร็ว ๆ นี้</span></h2>
+      <p class="lead2">ของใหม่ที่ทำเสร็จแล้วและกำลังทดสอบ<span class="soon-note"> ยังไม่อยู่ในไฟล์ดาวน์โหลดเวอร์ชันปัจจุบัน</span></p>
+    </div>
+    <div class="row2 reveal">
+      <img src="shots/outfits.jpg" width="1600" height="900" alt="ตัวละคร 5 คนใส่ชุดต่างกัน ยืนหน้าน้ำพุของวิทยาลัย" loading="lazy">
+      <div>
+        <h3>เปลี่ยนชุดได้ทั้งตัว</h3>
+        <p>เสื้อ กางเกง กระโปรง รองเท้า กระเป๋า และเครื่องประดับ เปลี่ยนสีผมกับสีผิวได้ด้วย</p>
+        <p>ลองใส่ก่อนซื้อได้ทุกชิ้น แล้วใช้เหรียญในเกมแลกมา</p>
+      </div>
+    </div>
+    <div class="row2 flip reveal">
+      <div>
+        <h3>ภารกิจสำรวจ หาของที่ซ่อนอยู่</h3>
+        <p>ภารกิจ 3 มิติทุกด่านมีจุดลับให้ตามหา 3 ถึง 5 จุดตามระดับความยาก เจอแต่ละจุดจะได้เกร็ดความรู้เรื่องสิ่งแวดล้อม</p>
+        <p>ระดับยากไม่มีเครื่องช่วยบอกทาง ต้องสังเกตเอง</p>
+      </div>
+      <img src="shots/explore.jpg" width="1600" height="900" alt="ผู้เล่นยืนหน้าลำแสงสีฟ้าที่บอกตำแหน่งจุดน้ำรั่ว" loading="lazy">
+    </div>
+    <div class="row2 reveal">
+      <div class="certs">
+        <img src="shots/cert-learn.jpg" width="1100" height="778" alt="ตัวอย่างเกียรติบัตรการเรียนรู้" loading="lazy">
+        <img src="shots/cert-act.jpg" width="1100" height="778" alt="ตัวอย่างเกียรติบัตรกิจกรรม" loading="lazy">
+      </div>
+      <div>
+        <h3>เกียรติบัตรแบบใหม่</h3>
+        <p>แยกเป็นแบบการเรียนรู้และแบบกิจกรรม มีตราวิทยาลัย บันทึกเป็น PDF ได้</p>
+        <p>นอกจากนี้ยังมีเพลงประกอบ เสียงบรรยากาศ และเมนูที่จัดใหม่ให้โล่งขึ้น</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="mp" id="online">
   <div class="wrap grid2">
     <div class="reveal">
-      <span class="eyebrow">ใหม่ · โหมดออนไลน์</span>
+      <span class="eyebrow">โหมดออนไลน์</span>
       <h2>ไม่ได้เล่นคนเดียวอีกต่อไป</h2>
       <p class="lead2">ทุกคนที่ล็อกอินจะอยู่ในวิทยาลัยเดียวกัน เห็นกันเดิน คุยกันได้ทันที อยู่คนละบ้านก็เจอกันได้</p>
       <ul>
@@ -326,18 +382,18 @@ footer a { color: #8fe0a8; text-decoration: none; }
     <div class="reveal">
       <span class="eyebrow">ภาพในเกม</span>
       <h2>ภาพจริงจากเกม</h2>
-      <p class="lead2">กดที่ภาพเพื่อดูขนาดใหญ่ ปรับกราฟิกได้ตั้งแต่ต่ำถึงสูงสุดให้เหมาะกับเครื่อง</p>
+      <p class="lead2">กดที่ภาพเพื่อดูขนาดใหญ่<span class="soon-note"> บางภาพมาจากเวอร์ชันถัดไป</span> ปรับกราฟิกได้ตั้งแต่ต่ำถึงสูงสุดให้เหมาะกับเครื่อง</p>
     </div>
     <div class="gal reveal" id="gal">
-      <button class="wide"><img src="shots/1.jpg" alt="My Green Farm" loading="lazy"></button>
+      <button class="wide"><img src="shots/campus.jpg" alt="ลานกลางวิทยาลัยจากมุมสูง" loading="lazy"></button>
+      <button><img src="shots/play.jpg" alt="หน้าจอเล่นเกมพร้อมเมนูใหม่" loading="lazy"></button>
+      <button><img src="shots/beds.jpg" alt="แปลงผักในฟาร์ม" loading="lazy"></button>
+      <button><img src="shots/wardrobe.jpg" alt="หน้าแต่งตัวละคร" loading="lazy"></button>
+      <button><img src="shots/activity.jpg" alt="ศูนย์กิจกรรม" loading="lazy"></button>
+      <button><img src="shots/digital.jpg" alt="สนามท้าทายดิจิทัล" loading="lazy"></button>
+      <button><img src="shots/gamezone.jpg" alt="ลานมินิเกม" loading="lazy"></button>
       <button><img src="shots/2.jpg" alt="สวนสีเขียว" loading="lazy"></button>
-      <button><img src="shots/3.jpg" alt="ศูนย์กิจกรรม" loading="lazy"></button>
-      <button><img src="shots/4.jpg" alt="สนามท้าทายดิจิทัล" loading="lazy"></button>
-      <button><img src="shots/5.jpg" alt="แปลงผักในฟาร์ม" loading="lazy"></button>
-      <button><img src="shots/7.jpg" alt="ลานกิจกรรม" loading="lazy"></button>
-      <button><img src="shots/8.jpg" alt="ลานมินิเกม" loading="lazy"></button>
       <button><img src="shots/6.jpg" alt="ทางเดินในสวน" loading="lazy"></button>
-      <button><img src="shots/hud.jpg" alt="หน้าจอเล่นเกมพร้อมเมนู" loading="lazy"></button>
     </div>
   </div>
 </section>
@@ -444,7 +500,12 @@ footer a { color: #8fe0a8; text-decoration: none; }
   <div class="wrap">
     <span class="brand"><img src="icon.svg" alt="">Green Campus SVC</span>
     <span>© 2026 วิทยาลัยอาชีวศึกษาสุราษฎร์ธานี · เกมเพื่อการเรียนรู้สิ่งแวดล้อม</span>
-    <a href="https://github.com/greencampus-svc/greencampus-svc.github.io" rel="noopener">GitHub</a>
+    <div class="flinks">
+      <a href="privacy/">นโยบายความเป็นส่วนตัว</a>
+      <a href="terms/">ข้อตกลงการใช้งาน</a>
+      <a href="reset/">ลืมรหัสผ่าน</a>
+      <a href="https://github.com/greencampus-svc/greencampus-svc.github.io" rel="noopener">GitHub</a>
+    </div>
   </div>
 </footer>
 
@@ -455,7 +516,10 @@ const DOWNLOADS = {
   windows: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/latest/download/GreenCampusSVC-Windows.zip", size: "154 MB" },
   android: { url: "https://github.com/greencampus-svc/greencampus-svc.github.io/releases/latest/download/GreenCampusSVC-Android.apk", size: "205 MB" },
 };
+// ปล่อยเวอร์ชันใหม่ให้ดาวน์โหลดแล้ว ให้เปลี่ยนเป็น true (ป้าย "เร็ว ๆ นี้" จะหายเอง)
+const NEW_VERSION_OUT = false;
 // ----------------------------------------
+document.documentElement.classList.toggle("out", NEW_VERSION_OUT);
 document.querySelectorAll(".v").forEach(e => e.textContent = DOWNLOADS.version);
 for (const k of ["windows", "android"]) {
   const d = DOWNLOADS[k], id = k === "windows" ? "win" : "android";

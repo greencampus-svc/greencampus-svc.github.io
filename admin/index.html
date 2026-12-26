@@ -1129,10 +1129,12 @@ addEventListener("resize", fitLogin); fitLogin();
 document.addEventListener("click", e => { const t = e.target.closest('[data-a="pcol"]'); if (t) t.closest(".panel").classList.toggle("closed"); });
 
 // ---------------------------------------------------------------- data
+// Pages of 1000 rows need a fixed order (the primary key), otherwise rows can repeat or go missing.
+const PK = { minigame_results: ["user_id", "mission_id", "difficulty"], learning_progress: ["user_id", "lesson_id"], certificates: ["cert_no"], activity_submissions: ["user_id", "activity_id"], redemptions: ["code"] };
 async function fetchAll(table) {
   const out = [];
   for (let from = 0; ; from += 1000) {
-    const { data, error } = await sb.from(table).select("*").range(from, from + 999);
+    const { data, error } = await (PK[table] || ["id"]).reduce((q, k) => q.order(k), sb.from(table).select("*")).range(from, from + 999);
     if (error) throw error;
     out.push(...data);
     if (data.length < 1000) break;
